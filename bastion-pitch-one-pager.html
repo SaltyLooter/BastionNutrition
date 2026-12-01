@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BASTION — Pitch One-Pager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5f1;
+      --surface: #ffffff;
+      --ink: #1a1c1e;
+      --muted: #5c636a;
+      --faint: #8a9199;
+      --line: #d9d4cb;
+      --accent: #0f5c4c;
+      --accent-soft: #e4f0ec;
+      --warn: #8a5a12;
+      --warn-soft: #f7ecda;
+      --ok: #1f6b3a;
+      --ok-soft: #e6f2ea;
+      --info: #1d4f7c;
+      --info-soft: #e8f0f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 28px 48px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      padding: 12px 0 16px;
+      background: linear-gradient(to bottom, var(--bg) 70%, transparent);
+    }
+
+    .toolbar button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: 500 13px/1 "IBM Plex Sans", sans-serif;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .toolbar button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font: 500 11px/1 "IBM Plex Mono", monospace;
+      letter-spacing: 0.02em;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .pill.info { background: var(--info-soft); border-color: #c5d7e8; color: var(--info); }
+    .pill.warn { background: #f7ecda; border-color: #e5d2ad; color: var(--warn); }
+    .pill.ok { background: var(--ok-soft); border-color: #c8dfd1; color: var(--ok); }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 40px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .lead {
+      max-width: 720px;
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    .north {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 14px 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat.accent {
+      border-color: #b7d3cb;
+      background: var(--accent-soft);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .card-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .card-b { padding: 14px; }
+
+    .card.flat {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+    }
+
+    .card.flat .card-b { padding: 0; }
+
+    p { margin: 0 0 8px; }
+    p:last-child { margin-bottom: 0; }
+    .muted { color: var(--muted); }
+    .faint { color: var(--faint); font-size: 12px; }
+
+    .section { margin: 22px 0; }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 22px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th {
+      background: #efece6;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .callout {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #b7d3cb;
+      background: var(--accent-soft);
+    }
+
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .list-tight p {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .stats, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { max-width: none; padding: 0; }
+      .toolbar { display: none !important; }
+      .card, .stat, table, .callout { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="toolbar">
+      <button type="button" onclick="window.print()">Скачать PDF (Print)</button>
+      <button type="button" class="primary" onclick="window.print()">⌘/Ctrl + P → Save as PDF</button>
+    </div>
+
+    <div class="pills">
+      <span class="pill info">Pitch One-Pager</span>
+      <span class="pill">Mobile</span>
+      <span class="pill">City-Builder × Habit Tracker</span>
+      <span class="pill">Hybrid Sci-Fi / Dark Fantasy</span>
+    </div>
+
+    <h1>BASTION</h1>
+    <p class="lead">
+      Геймификация трекинга КБЖУ как survival city-builder: каждый приём пищи
+      снабжает последний аванпост ресурсами. Честный лог сильнее читерства.
+    </p>
+    <p class="north">North Star: превратить честный приём пищи в ход выживания колонии.</p>
+
+    <div class="stats">
+      <div class="stat"><strong>КБЖУ→база</strong><span>Core conversion</span></div>
+      <div class="stat"><strong>D1–D30</strong><span>Retention spine: стрики</span></div>
+      <div class="stat"><strong>Non-P2W</strong><span>Этичная монетизация</span></div>
+      <div class="stat accent"><strong>Clans</strong><span>Meta: караваны / wonders</span></div>
+    </div>
+
+    <div class="grid-2 section">
+      <div class="card">
+        <div class="card-h">Боль рынка <span class="pill warn">Problem</span></div>
+        <div class="card-b">
+          <p>Трекеры питания полезны, но скучны: высокий churn после D7, стыд за «срыв», стимул скрывать вредную еду.</p>
+          <p class="muted">Игры про ЗОЖ редко стыкуют fantasy прогресса с честным дневником — мету можно накрутить, привычку — нет.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h">Продукт <span class="pill ok">Solution</span></div>
+        <div class="card-b">
+          <p>Калории → Энергия Ядра · Белки → Адамантин · Жиры → Скверна · Углеводы → Логистика (sweet spot).</p>
+          <p class="muted">Лог еды = поставка на базу. Night Resolve закрывает сутки. Очистители делают выгодным признать торт, а не спрятать его.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Core Loop</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Фаза</th>
+            <th>Действие игрока</th>
+            <th>Системный эффект</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Capture</td>
+            <td>Фото / штрихкод / ручной лог</td>
+            <td>Мгновенная конверсия в 4 ресурса</td>
+          </tr>
+          <tr>
+            <td>Manage</td>
+            <td>Стройка, ремонт, очищение скверны</td>
+            <td>Прогресс базы + threat control</td>
+          </tr>
+          <tr>
+            <td>Night Resolve</td>
+            <td>Закрытие дневного лога</td>
+            <td>Uptime щита, стрик, ивенты, briefing</td>
+          </tr>
+          <tr>
+            <td>Survive</td>
+            <td>Удержание нормы 3 / 7 / 30 дней</td>
+            <td>Milestones, косметика, clan power (QoL)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-3 section">
+      <div class="card flat">
+        <div class="card-b">
+          <h3>Hook</h3>
+          <p class="muted">Фантазия командира аванпоста вместо «диетического стыда». Короткий session length 2–8 мин.</p>
+        </div>
+      </div>
+      <div class="card flat">
+        <div class="card-b">
+          <h3>USP Honesty</h3>
+          <p class="muted">Purification Wing качается от честной Contaminated-поставки. Молчание = anomaly debuff без лута.</p>
+        </div>
+      </div>
+      <div class="card flat">
+        <div class="card-b">
+          <h3>Fail State</h3>
+          <p class="muted">Срыв стрика = setback, не wipe: damaged buildings + recovery quest, прогресс HQ сохраняется.</p>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="grid-2 section">
+      <div>
+        <h2>Market &amp; Audience</h2>
+        <p>Пересечение Habit / Nutrition apps и midcore mobile builders. Primary: 18–35, уже пробовали трекеры, хотят мотивацию без токсичного shame-loop. Secondary: казуальные city-builder игроки, открытые к utility-layer.</p>
+        <p class="muted">Position: не «ещё один калькулятор калорий» и не pure entertainment builder — hybrid utility-game с ежедневным reason-to-open.</p>
+      </div>
+      <div>
+        <h2>Business Model</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Слой</th>
+              <th>Что продаём</th>
+              <th>P2W?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Subscription</td>
+              <td>Premium Diary: сканер, AI-фото, виджеты, 1 Grace/нед.</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Battle Pass</td>
+              <td>Сезоны Выживания: скины, VFX, лор</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>IAP Cosmetics</td>
+              <td>HQ / щит / skybox / офицеры</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Soft convenience</td>
+              <td>Пресеты еды, 2-й караван, cosmetic rush</td>
+              <td>No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Монетизационный манифест</strong>
+      Money buys comfort, beauty, insight — not survival power. Не продаём Adamantine packs, иммунитет к скверне, автозачёт стрика или уровень HQ.
+    </div>
+
+    <div class="section">
+      <h2>Go-to-Market &amp; MVP</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-h">MVP (ship)</div>
+          <div class="card-b list-tight">
+            <p>КБЖУ → 4 ресурса + щит/HQ</p>
+            <p>Night Resolve + стрики 3/7/30</p>
+            <p>1 ветка Purification</p>
+            <p>Premium QoL как главный $$</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Post-MVP</div>
+          <div class="card-b list-tight">
+            <p>Clans, caravans, Mega-Wonder</p>
+            <p>Heroes + full tech tree</p>
+            <p>Seasonal Battle Pass / LiveOps</p>
+            <p>HealthKit / Fit integrations</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="section">
+      <h2>Why Now / Why Us</h2>
+      <div class="grid-3">
+        <div>
+          <h3>Habit fatigue</h3>
+          <p class="muted">Рынок трекеров насыщен утилитой; выигрывает emotional loop.</p>
+        </div>
+        <div>
+          <h3>Ethics as moat</h3>
+          <p class="muted">Honesty systems + non-P2W = trust и long-term retention.</p>
+        </div>
+        <div>
+          <h3>Dual value</h3>
+          <p class="muted">Платят за diary QoL; остаются ради fantasy базы и клана.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="card-h">Next step <span class="pill info">Ask</span></div>
+      <div class="card-b">
+        <p>Запрос: greenlight на pre-production — системный GDD (формулы, здания, D0–D7 onboarding), low-fi прототип core loop (лог → ресурсы → Night Resolve), art direction hybrid sci-fi/dark fantasy.</p>
+      </div>
+    </div>
+
+    <p class="faint">BASTION · Confidential concept pitch · Vision stage · Not a live product claim sheet</p>
+  </div>
+</body>
+</html>
