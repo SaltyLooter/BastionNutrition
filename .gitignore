@@ -1,0 +1,10 @@
+.venv/
+*.pyc
+__pycache__/
+.DS_Store
+.env
+.env.*
+bastion-godot/.godot/
+# Local Godot editor binary (install separately)
+tools/Godot.app/
+tools/*.dmg
