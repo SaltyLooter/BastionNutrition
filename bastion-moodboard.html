@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>БАСТИОН — мудборд · dark fantasy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0b10;
+      --panel: #12151c;
+      --line: #3a4250;
+      --text: #e8e2d8;
+      --muted: #8e97a3;
+      --amber: #d4893a;
+      --steel: #5a6570;
+      --teal: #3a9e96;
+      --rose: #b84f78;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Manrope, system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, #1a1220 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .logo {
+      font-family: "Press Start 2P", monospace;
+      font-size: 12px;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .lead {
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.45;
+      margin: 0 0 22px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      border-radius: 999px;
+    }
+    .pill.hot {
+      border-color: #6a3a4a;
+      color: #d4a0b0;
+      background: #1a1218;
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .swatch {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+    .swatch i {
+      display: block;
+      height: 42px;
+    }
+    .swatch span {
+      display: block;
+      padding: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .card.wide { grid-column: 1 / -1; }
+    .card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      vertical-align: middle;
+      background: #08090d;
+    }
+    .meta {
+      padding: 12px 14px 14px;
+    }
+    .meta h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .meta p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .takeaways {
+      margin-top: 28px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #10131a;
+    }
+    .takeaways h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .takeaways ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    @media (max-width: 800px) {
+      .grid, .swatches { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">BASTION</div>
+    <h1>Мудборд · dark fantasy аванпост</h1>
+    <p class="lead">
+      Референсное направление: gothic-крепость держит скверну — sci-fi только как «ритуальный металл».
+      Ощущение: суровое, красивое, слегка зловещее. Не уютный симулятор колонии и не диет-приложение.
+      Мир — пиксель; UI-текст — обычный и читаемый.
+    </p>
+
+    <div class="pills">
+      <span class="pill hot">dark fantasy lead</span>
+      <span class="pill">~65% gothic / 35% tech</span>
+      <span class="pill">ритуальное ядро</span>
+      <span class="pill">ward-щит</span>
+      <span class="pill">скверна как угроза</span>
+      <span class="pill">pixel art</span>
+    </div>
+
+    <div class="swatches" aria-label="Палитра">
+      <div class="swatch"><i style="background:#0a0b10"></i><span>Уголь / небо</span></div>
+      <div class="swatch"><i style="background:#5a6570"></i><span>Чёрное железо</span></div>
+      <div class="swatch"><i style="background:#d4893a"></i><span>Янтарь / ядро</span></div>
+      <div class="swatch"><i style="background:#3a9e96"></i><span>Ward</span></div>
+      <div class="swatch"><i style="background:#b84f78"></i><span>Скверна</span></div>
+      <div class="swatch"><i style="background:#e8e2d8"></i><span>Кость / блик</span></div>
+    </div>
+
+    <div class="grid">
+      <article class="card wide">
+        <img src="moodboard/mood-01-outpost.jpg" alt="Gothic-аванпост под ward" />
+        <div class="meta">
+          <h2>01 · Аванпост</h2>
+          <p>Главный вайб: готический силуэт башен и контрфорсов, янтарь в шпиле, битый ward над двором, скверна за стеной. Sci-fi читается как рунический металл, не как космопорт.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="moodboard/mood-02-corruption.jpg" alt="Скверна на железе" />
+        <div class="meta">
+          <h2>02 · Скверна</h2>
+          <p>Коррупция — thrонные наросты, кристаллы, розовый туман на чёрном железе. Красиво и опасно; больше horror-атмосферы, меньше «розового декора».</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="moodboard/mood-03-shield-core.jpg" alt="Ритуальное ядро и ward" />
+        <div class="meta">
+          <h2>03 · Ядро и ward</h2>
+          <p>Ядро как алтарь: расплавленный янтарь + бирюзовый круг рун. Отклик на поставку — вспышка святилища, не «заводской LED».</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="moodboard/mood-04-delivery.jpg" alt="Поставка как подношение" />
+        <div class="meta">
+          <h2>04 · Поставка</h2>
+          <p>Лог еды = подношение крепости: печати на ящиках, тень курьера, факельный свет. Склад оживает торжественно, не «милый дропшип».</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="moodboard/mood-06-scrubber.jpg" alt="Очиститель скверны" />
+        <div class="meta">
+          <h2>05 · Очиститель</h2>
+          <p>Готическая печь-фильтр жрёт розовый туман. Честный «торт» → ритуал очистки, без морали и без neon-лаборатории.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="moodboard/mood-05-commander.jpg" alt="Командир-страж" />
+        <div class="meta">
+          <h2>06 · Командир</h2>
+          <p>Страж в чёрном железе: суровый, поддерживающий, с янтарём на груди. Dark fantasy тон, без body-shame.</p>
+        </div>
+      </article>
+
+      <article class="card wide">
+        <img src="moodboard/mood-08-night.jpg" alt="Итог дня" />
+        <div class="meta">
+          <h2>07 · Итог дня</h2>
+          <p>Night Resolve — тихая готическая открытка: окна горят, ward спокоен, скверна далеко на горизонте. Уют через выживание, не через cottage-core.</p>
+        </div>
+      </article>
+
+      <article class="card wide">
+        <img src="moodboard/mood-07-palette.jpg" alt="Палитра" />
+        <div class="meta">
+          <h2>08 · Палитра</h2>
+          <p>Уголь, чёрное железо, янтарь, ward-бирюза, розовая скверна, костяной блик. Без фиолетового «AI-супа» на всём UI.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="takeaways">
+      <h2>Что берём в продакшен</h2>
+      <ul>
+        <li>Силуэты: готические башни / контрфорсы первее «модульных sci-fi кубов».</li>
+        <li>Техника = ритуал: руны, печати, алтарные формы вместо чистого хай-тека.</li>
+        <li>Янтарь = ядро/энергия; бирюза = ward; роза = скверна (угроза, не декор).</li>
+        <li>Атмосфера суровее и темнее; привычка остаётся приятной через отклик базы, не через pastel-уют.</li>
+        <li>Пиксель-мир + обычные шрифты в UI. Следующий шаг: key art базы и спрайты HQ / Ward / Склад / Очиститель.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

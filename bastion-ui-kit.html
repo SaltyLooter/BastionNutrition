@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>БАСТИОН — UI kit & VFX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0b10;
+      --panel: #12151c;
+      --line: #3a4250;
+      --text: #e8e2d8;
+      --muted: #8e97a3;
+      --amber: #d4893a;
+      --teal: #3a9e96;
+      --rose: #b84f78;
+      --green: #8fb84f;
+      --blue: #6ea8ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Manrope, system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 70% 40% at 50% -8%, #1a1220 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .logo {
+      font-family: "Press Start 2P", monospace;
+      font-size: 12px;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .lead {
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.45;
+      margin: 0 0 22px;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .nav a {
+      color: var(--amber);
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+    }
+    section { margin-bottom: 34px; }
+    section h2 { margin: 0 0 10px; font-size: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #08090d;
+    }
+    .meta {
+      padding: 12px 14px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .meta strong { color: var(--text); }
+    .vfx-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .vfx {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .vfx img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: #12151c;
+      image-rendering: pixelated;
+    }
+    .vfx span {
+      display: block;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .live {
+      display: grid;
+      gap: 12px;
+    }
+    .phone-card {
+      background: linear-gradient(180deg, #161a22, #12151c);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: inset 0 0 0 1px rgba(58,158,150,.08);
+    }
+    .phone-card.amber { border-color: #5a4a32; }
+    .phone-card.teal { border-color: #2f4a48; }
+    .eyebrow {
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .phone-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    .phone-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #0d1016;
+      border: 1px solid var(--line);
+    }
+    .chip.e { color: var(--amber); border-color: #6a4a28; }
+    .chip.a { color: var(--blue); border-color: #3a5478; }
+    .chip.l { color: var(--green); border-color: #3f5530; }
+    .chip.c { color: var(--rose); border-color: #6a3550; }
+    .cta {
+      display: block;
+      width: 100%;
+      border: 1px solid #d9a24f;
+      background: linear-gradient(180deg, #c98736, #8d5a1b);
+      color: #1a1208;
+      font: 700 15px/1.2 Manrope, sans-serif;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .cta small {
+      display: block;
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      margin-bottom: 5px;
+    }
+    .lines { display: grid; gap: 8px; margin-top: 10px; }
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      background: #0d1016;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .ok { color: var(--green); font-weight: 600; }
+    @media (max-width: 900px) {
+      .grid, .vfx-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">BASTION</div>
+    <h1>UI kit · VFX</h1>
+    <p class="lead">
+      Читаемый современный хром поверх dark fantasy мира.
+      Крупная «Поставка», спокойная confirm-карточка, Night Resolve с огоньком серии.
+    </p>
+    <div class="nav">
+      <a href="bastion-moodboard.html">Мудборд</a>
+      <a href="bastion-art-board.html">Art board</a>
+      <a href="bastion-prototype.html">Прототип →</a>
+    </div>
+
+    <section>
+      <h2>Референс-карточки</h2>
+      <div class="grid">
+        <article class="card">
+          <img src="art/ui-kit-cards.jpg" alt="UI kit cards" />
+          <div class="meta"><strong>Compose</strong> — CTA / confirm / Night Resolve в одном кадре.</div>
+        </article>
+        <div class="live">
+          <div class="phone-card amber">
+            <div class="eyebrow">ПОСТАВКА</div>
+            <h3>Занести приём пищи</h3>
+            <p>Главный жест. Одна большая кнопка, без вторичного шума.</p>
+            <div style="margin-top:12px">
+              <div class="cta"><small>ПОСТАВКА</small>Занести приём пищи</div>
+            </div>
+          </div>
+          <div class="phone-card amber">
+            <div class="eyebrow">ПРИНЯТЬ</div>
+            <h3>Обед</h3>
+            <p>Курица, рис, овощи — честный лог уходит на базу.</p>
+            <div class="chips">
+              <span class="chip e">+44 энергия</span>
+              <span class="chip a">+16 сплав</span>
+              <span class="chip l">+40 логистика</span>
+            </div>
+            <div class="cta"><small>ПРИНЯТЬ</small>Отправить на базу</div>
+          </div>
+          <div class="phone-card teal">
+            <div class="eyebrow">ИТОГ ДНЯ</div>
+            <h3>День снабжения</h3>
+            <div class="lines">
+              <div class="line"><span>Щит</span><span class="ok">Держал поле</span></div>
+              <div class="line"><span>Серия</span><span class="ok">Огонёк жив</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>VFX pack</h2>
+      <div class="vfx-row">
+        <div class="vfx">
+          <img src="art/vfx-delivery-pulse.jpg" alt="Delivery pulse" />
+          <span>Delivery pulse · янтарь + ward</span>
+        </div>
+        <div class="vfx">
+          <img src="art/vfx-corruption-fog.jpg" alt="Corruption fog" />
+          <span>Corruption fog · скверна</span>
+        </div>
+        <div class="vfx">
+          <img src="art/vfx-streak-ember.jpg" alt="Streak ember" />
+          <span>Streak ember · серия</span>
+        </div>
+      </div>
+      <article class="card" style="margin-top:14px">
+        <img src="art/vfx-sheet.jpg" alt="VFX sheet" />
+        <div class="meta"><strong>Sheet</strong> — три бита отклика в одном референсе.</div>
+      </article>
+    </section>
+  </div>
+</body>
+</html>
