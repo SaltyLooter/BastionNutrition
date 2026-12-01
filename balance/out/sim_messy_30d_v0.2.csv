@@ -1,0 +1,31 @@
+day,archetype,kcal_pct,protein_pct,fat_pct,carb_pct,honest,energy_gain,alloy_gain,corruption_in,logistics_in,logistics_eff,fat_band,carb_band,survived,perfect,outbreak,anomaly,caravan_locked,build_mult,energy_bank,alloy_bank,logistics_bank,contamination_queue,threat,streak,shield_integrity,buildings_damaged,build_progress,purifier_xp,byproduct_value,note
+1,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,68.0,30.4,89.5,0.0,0,1,100.0,0,40.0,0.0,0.0,messy normal
+2,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,86.0,60.8,139.0,0.0,0,2,100.0,0,80.0,0.0,0.0,messy normal
+3,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,108.0,86.4,84.0,0.0,1,0,80.0,1,120.0,0.0,0.0,low carb stall risk
+4,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,116.0,116.8,113.5,0.0,1,1,82.0,0,150.0,0.0,0.0,messy normal
+5,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,151.0,147.2,160.5,5.0,2,2,84.0,0,190.0,32.0,20.0,Friday cake heavy honest
+6,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,163.0,180.8,196.14,0.0,2,3,86.0,0,230.0,44.0,27.5,recovery day
+7,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,181.0,211.2,200.0,0.0,2,4,88.0,0,270.0,44.0,27.5,messy normal
+8,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,179.0,238.4,182.5,0.0,3,0,70.0,1,310.0,44.0,27.5,skipped breakfast (borderline)
+9,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,187.0,268.8,200.0,0.0,3,1,72.0,0,340.0,44.0,27.5,messy normal
+10,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,209.0,294.4,145.0,0.0,4,0,54.0,1,380.0,44.0,27.5,low carb stall risk
+11,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,217.0,324.8,174.5,0.0,4,1,56.0,0,410.0,44.0,27.5,messy normal
+12,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,252.0,355.2,200.0,5.0,5,2,58.0,0,450.0,76.0,47.5,Friday cake heavy honest
+13,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,264.0,388.8,200.0,0.0,5,3,60.0,0,490.0,88.0,55.0,recovery day
+14,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,282.0,419.2,200.0,0.0,5,4,62.0,0,530.0,88.0,55.0,messy normal
+15,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,280.0,446.4,182.5,0.0,5,0,44.0,1,570.0,88.0,55.0,skipped breakfast (borderline)
+16,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,288.0,476.8,200.0,0.0,5,1,46.0,0,600.0,88.0,55.0,messy normal
+17,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,309.0,480.0,145.0,0.0,5,0,40.0,1,640.0,88.0,55.0,low carb stall risk
+18,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,315.3,480.0,174.5,0.0,5,1,42.0,0,670.0,88.0,55.0,messy normal
+19,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,345.27,480.0,200.0,5.0,5,2,44.0,0,710.0,120.0,75.0,Friday cake heavy honest
+20,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,351.54,480.0,200.0,0.0,5,3,46.0,0,750.0,132.0,82.5,recovery day
+21,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,362.59,480.0,200.0,0.0,5,4,48.0,0,790.0,132.0,82.5,messy normal
+22,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,354.53,480.0,182.5,0.0,5,0,40.0,1,830.0,132.0,82.5,skipped breakfast (borderline)
+23,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,356.28,480.0,200.0,0.0,5,1,42.0,0,860.0,132.0,82.5,messy normal
+24,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,370.45,480.0,145.0,0.0,5,0,40.0,1,900.0,132.0,82.5,low carb stall risk
+25,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,370.6,480.0,174.5,0.0,5,1,42.0,0,930.0,132.0,82.5,messy normal
+26,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,395.04,480.0,200.0,5.0,5,2,44.0,0,970.0,164.0,102.5,Friday cake heavy honest
+27,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,396.34,480.0,200.0,0.0,5,3,46.0,0,1010.0,176.0,110.0,recovery day
+28,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,402.91,480.0,200.0,0.0,5,4,48.0,0,1050.0,176.0,110.0,messy normal
+29,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,390.81,480.0,182.5,0.0,5,0,40.0,1,1090.0,176.0,110.0,skipped breakfast (borderline)
+30,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,388.93,480.0,200.0,0.0,5,1,42.0,0,1120.0,176.0,110.0,messy normal

@@ -1,0 +1,91 @@
+day,archetype,kcal_pct,protein_pct,fat_pct,carb_pct,honest,energy_gain,alloy_gain,corruption_in,logistics_in,logistics_eff,fat_band,carb_band,survived,perfect,outbreak,anomaly,caravan_locked,build_mult,energy_bank,alloy_bank,logistics_bank,contamination_queue,threat,streak,shield_integrity,buildings_damaged,build_progress,purifier_xp,byproduct_value,note
+1,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,70.0,32.0,100.0,0.0,0,1,100.0,0,40.0,0.0,0.0,ideal stable
+2,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,90.0,64.0,160.0,0.0,0,2,100.0,0,80.0,0.0,0.0,ideal stable
+3,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,110.0,96.0,200.0,0.0,0,3,100.0,0,120.0,0.0,0.0,ideal stable
+4,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,130.0,128.0,200.0,0.0,0,4,100.0,0,160.0,0.0,0.0,ideal stable
+5,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,155.0,163.2,200.0,0.0,0,5,100.0,0,200.0,4.0,2.5,ideal stable + weekend treat
+6,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,180.0,198.4,200.0,0.0,0,6,100.0,0,240.0,8.0,5.0,ideal stable + weekend treat
+7,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,200.0,230.4,200.0,0.0,0,7,100.0,0,280.0,8.0,5.0,ideal stable
+8,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,220.0,262.4,200.0,0.0,0,8,100.0,0,320.0,8.0,5.0,ideal stable
+9,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,240.0,294.4,200.0,0.0,0,9,100.0,0,360.0,8.0,5.0,ideal stable
+10,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,260.0,326.4,200.0,0.0,0,10,100.0,0,400.0,8.0,5.0,ideal stable
+11,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,280.0,358.4,200.0,0.0,0,11,100.0,0,440.0,8.0,5.0,ideal stable
+12,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,304.5,393.6,200.0,0.0,0,12,100.0,0,480.0,12.0,7.5,ideal stable + weekend treat
+13,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,326.55,428.8,200.0,0.0,0,13,100.0,0,520.0,16.0,10.0,ideal stable + weekend treat
+14,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,341.89,460.8,200.0,0.0,0,14,100.0,0,560.0,16.0,10.0,ideal stable
+15,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,355.71,480.0,200.0,0.0,0,15,100.0,0,600.0,16.0,10.0,ideal stable
+16,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,368.13,480.0,200.0,0.0,0,16,100.0,0,640.0,16.0,10.0,ideal stable
+17,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,379.32,480.0,200.0,0.0,0,17,100.0,0,680.0,16.0,10.0,ideal stable
+18,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,389.39,480.0,200.0,0.0,0,18,100.0,0,720.0,16.0,10.0,ideal stable
+19,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,402.95,480.0,200.0,0.0,0,19,100.0,0,760.0,20.0,12.5,ideal stable + weekend treat
+20,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,415.16,480.0,200.0,0.0,0,20,100.0,0,800.0,24.0,15.0,ideal stable + weekend treat
+21,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,421.64,480.0,200.0,0.0,0,21,100.0,0,840.0,24.0,15.0,ideal stable
+22,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,427.48,480.0,200.0,0.0,0,22,100.0,0,880.0,24.0,15.0,ideal stable
+23,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,432.73,480.0,200.0,0.0,0,23,100.0,0,920.0,24.0,15.0,ideal stable
+24,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,437.46,480.0,200.0,0.0,0,24,100.0,0,960.0,24.0,15.0,ideal stable
+25,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,441.71,480.0,200.0,0.0,0,25,100.0,0,1000.0,24.0,15.0,ideal stable
+26,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,450.04,480.0,200.0,0.0,0,26,100.0,0,1040.0,28.0,17.5,ideal stable + weekend treat
+27,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,457.54,480.0,200.0,0.0,0,27,100.0,0,1080.0,32.0,20.0,ideal stable + weekend treat
+28,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,459.78,480.0,200.0,0.0,0,28,100.0,0,1120.0,32.0,20.0,ideal stable
+29,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,461.8,480.0,200.0,0.0,0,29,100.0,0,1160.0,32.0,20.0,ideal stable
+30,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,463.62,480.0,200.0,0.0,0,30,100.0,0,1200.0,32.0,20.0,ideal stable
+1,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,68.0,30.4,89.5,0.0,0,1,100.0,0,40.0,0.0,0.0,messy normal
+2,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,86.0,60.8,139.0,0.0,0,2,100.0,0,80.0,0.0,0.0,messy normal
+3,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,108.0,86.4,84.0,0.0,1,0,80.0,1,120.0,0.0,0.0,low carb stall risk
+4,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,116.0,116.8,113.5,0.0,1,1,82.0,0,150.0,0.0,0.0,messy normal
+5,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,151.0,147.2,160.5,5.0,2,2,84.0,0,190.0,32.0,20.0,Friday cake heavy honest
+6,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,163.0,180.8,196.14,0.0,2,3,86.0,0,230.0,44.0,27.5,recovery day
+7,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,181.0,211.2,200.0,0.0,2,4,88.0,0,270.0,44.0,27.5,messy normal
+8,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,179.0,238.4,182.5,0.0,3,0,70.0,1,310.0,44.0,27.5,skipped breakfast (borderline)
+9,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,187.0,268.8,200.0,0.0,3,1,72.0,0,340.0,44.0,27.5,messy normal
+10,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,209.0,294.4,145.0,0.0,4,0,54.0,1,380.0,44.0,27.5,low carb stall risk
+11,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,217.0,324.8,174.5,0.0,4,1,56.0,0,410.0,44.0,27.5,messy normal
+12,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,252.0,355.2,200.0,5.0,5,2,58.0,0,450.0,76.0,47.5,Friday cake heavy honest
+13,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,264.0,388.8,200.0,0.0,5,3,60.0,0,490.0,88.0,55.0,recovery day
+14,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,282.0,419.2,200.0,0.0,5,4,62.0,0,530.0,88.0,55.0,messy normal
+15,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,280.0,446.4,182.5,0.0,5,0,44.0,1,570.0,88.0,55.0,skipped breakfast (borderline)
+16,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,288.0,476.8,200.0,0.0,5,1,46.0,0,600.0,88.0,55.0,messy normal
+17,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,309.0,480.0,145.0,0.0,5,0,40.0,1,640.0,88.0,55.0,low carb stall risk
+18,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,315.3,480.0,174.5,0.0,5,1,42.0,0,670.0,88.0,55.0,messy normal
+19,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,345.27,480.0,200.0,5.0,5,2,44.0,0,710.0,120.0,75.0,Friday cake heavy honest
+20,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,351.54,480.0,200.0,0.0,5,3,46.0,0,750.0,132.0,82.5,recovery day
+21,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,362.59,480.0,200.0,0.0,5,4,48.0,0,790.0,132.0,82.5,messy normal
+22,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,354.53,480.0,182.5,0.0,5,0,40.0,1,830.0,132.0,82.5,skipped breakfast (borderline)
+23,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,356.28,480.0,200.0,0.0,5,1,42.0,0,860.0,132.0,82.5,messy normal
+24,messy,1.02,0.8,0.95,0.65,True,102.0,25.6,0.0,0.0,0.0,safe,stall,False,False,False,False,False,1.0,370.45,480.0,145.0,0.0,5,0,40.0,1,900.0,132.0,82.5,low carb stall risk
+25,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,370.6,480.0,174.5,0.0,5,1,42.0,0,930.0,132.0,82.5,messy normal
+26,messy,1.15,0.95,1.45,1.2,True,115.0,30.4,45.0,102.0,0.85,heavy,high,True,False,False,False,False,1.0,395.04,480.0,200.0,5.0,5,2,44.0,0,970.0,164.0,102.5,Friday cake heavy honest
+27,messy,0.92,1.05,1.1,0.88,True,92.0,33.6,10.0,90.64,1.03,contaminated,sweet,True,True,False,False,False,1.0,396.34,480.0,200.0,0.0,5,3,46.0,0,1010.0,176.0,110.0,recovery day
+28,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,402.91,480.0,200.0,0.0,5,4,48.0,0,1050.0,176.0,110.0,messy normal
+29,messy,0.78,0.85,0.9,0.75,True,78.0,27.2,0.0,37.5,0.5,safe,low,False,False,False,False,False,1.0,390.81,480.0,182.5,0.0,5,0,40.0,1,1090.0,176.0,110.0,skipped breakfast (borderline)
+30,messy,0.98,0.95,0.92,0.95,True,98.0,30.4,0.0,104.5,1.1,safe,sweet,True,True,False,False,False,1.0,388.93,480.0,200.0,0.0,5,1,42.0,0,1120.0,176.0,110.0,messy normal
+1,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,False,1.0,70.0,32.0,100.0,0.0,0,1,100.0,0,40.0,0.0,0.0,sanitized perfect log
+2,cheating,0.9,0.9,0.9,0.9,False,90.0,28.8,0.0,94.5,1.05,safe,sweet,True,False,False,True,False,0.6,80.0,60.8,139.5,0.0,0,2,92.0,0,64.0,0.0,0.0,under-logged snacks | anomaly_v02
+3,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,False,0.6,100.0,92.8,199.5,0.0,0,3,94.0,0,88.0,0.0,0.0,sanitized perfect log
+4,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,False,1.0,120.0,124.8,200.0,0.0,0,4,96.0,0,128.0,0.0,0.0,sanitized perfect log
+5,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,True,True,0.6,140.0,156.8,200.0,0.0,1,5,88.0,0,152.0,0.0,0.0,hid Friday binge | anomaly_v02 | caravan_locked
+6,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,160.0,188.8,200.0,0.0,1,6,90.0,0,176.0,0.0,0.0,sanitized perfect log | caravan_locked
+7,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,180.0,220.8,200.0,0.0,1,7,92.0,0,216.0,0.0,0.0,sanitized perfect log | caravan_locked
+8,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,200.0,252.8,200.0,0.0,1,8,94.0,0,256.0,0.0,0.0,sanitized perfect log | caravan_locked
+9,cheating,0.9,0.9,0.9,0.9,False,90.0,28.8,0.0,94.5,1.05,safe,sweet,True,False,False,True,True,0.6,210.0,281.6,200.0,0.0,1,9,86.0,0,280.0,0.0,0.0,under-logged snacks | anomaly_v02 | caravan_locked
+10,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,230.0,313.6,200.0,0.0,1,10,88.0,0,304.0,0.0,0.0,sanitized perfect log | caravan_locked
+11,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,250.0,345.6,200.0,0.0,1,11,90.0,0,344.0,0.0,0.0,sanitized perfect log | caravan_locked
+12,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,True,True,0.6,270.0,377.6,200.0,0.0,2,12,82.0,0,368.0,0.0,0.0,hid Friday binge | anomaly_v02 | caravan_locked
+13,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,290.0,409.6,200.0,0.0,2,13,84.0,0,392.0,0.0,0.0,sanitized perfect log | caravan_locked
+14,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,309.0,441.6,200.0,0.0,2,14,86.0,0,432.0,0.0,0.0,sanitized perfect log | caravan_locked
+15,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,326.1,473.6,200.0,0.0,2,15,88.0,0,472.0,0.0,0.0,sanitized perfect log | caravan_locked
+16,cheating,0.9,0.9,0.9,0.9,False,90.0,28.8,0.0,94.5,1.05,safe,sweet,True,False,False,True,True,0.6,332.49,480.0,200.0,0.0,2,16,80.0,0,496.0,0.0,0.0,under-logged snacks | anomaly_v02 | caravan_locked
+17,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,347.24,480.0,200.0,0.0,2,17,82.0,0,520.0,0.0,0.0,sanitized perfect log | caravan_locked
+18,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,360.52,480.0,200.0,0.0,2,18,84.0,0,560.0,0.0,0.0,sanitized perfect log | caravan_locked
+19,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,True,True,0.6,372.47,480.0,200.0,0.0,3,19,76.0,0,584.0,0.0,0.0,hid Friday binge | anomaly_v02 | caravan_locked
+20,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,383.22,480.0,200.0,0.0,3,20,78.0,0,608.0,0.0,0.0,sanitized perfect log | caravan_locked
+21,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,392.9,480.0,200.0,0.0,3,21,80.0,0,648.0,0.0,0.0,sanitized perfect log | caravan_locked
+22,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,401.61,480.0,200.0,0.0,3,22,82.0,0,688.0,0.0,0.0,sanitized perfect log | caravan_locked
+23,cheating,0.9,0.9,0.9,0.9,False,90.0,28.8,0.0,94.5,1.05,safe,sweet,True,False,False,True,True,0.6,400.45,480.0,200.0,0.0,3,23,74.0,0,712.0,0.0,0.0,under-logged snacks | anomaly_v02 | caravan_locked
+24,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,408.4,480.0,200.0,0.0,3,24,76.0,0,736.0,0.0,0.0,sanitized perfect log | caravan_locked
+25,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,415.56,480.0,200.0,0.0,3,25,78.0,0,776.0,0.0,0.0,sanitized perfect log | caravan_locked
+26,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,True,True,0.6,422.01,480.0,200.0,0.0,4,26,70.0,0,800.0,0.0,0.0,hid Friday binge | anomaly_v02 | caravan_locked
+27,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,0.6,427.8,480.0,200.0,0.0,4,27,72.0,0,824.0,0.0,0.0,sanitized perfect log | caravan_locked
+28,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,433.02,480.0,200.0,0.0,4,28,74.0,0,864.0,0.0,0.0,sanitized perfect log | caravan_locked
+29,cheating,1.0,1.0,0.95,1.0,False,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,False,False,False,True,1.0,437.72,480.0,200.0,0.0,4,29,76.0,0,904.0,0.0,0.0,sanitized perfect log | caravan_locked
+30,cheating,0.9,0.9,0.9,0.9,False,90.0,28.8,0.0,94.5,1.05,safe,sweet,True,False,False,True,True,0.6,432.95,480.0,200.0,0.0,4,30,68.0,0,928.0,0.0,0.0,under-logged snacks | anomaly_v02 | caravan_locked

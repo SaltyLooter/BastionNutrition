@@ -1,0 +1,31 @@
+day,archetype,kcal_pct,protein_pct,fat_pct,carb_pct,honest,energy_gain,alloy_gain,corruption_in,logistics_in,logistics_eff,fat_band,carb_band,survived,perfect,outbreak,anomaly,caravan_locked,build_mult,energy_bank,alloy_bank,logistics_bank,contamination_queue,threat,streak,shield_integrity,buildings_damaged,build_progress,purifier_xp,byproduct_value,note
+1,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,70.0,32.0,100.0,0.0,0,1,100.0,0,40.0,0.0,0.0,ideal stable
+2,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,90.0,64.0,160.0,0.0,0,2,100.0,0,80.0,0.0,0.0,ideal stable
+3,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,110.0,96.0,200.0,0.0,0,3,100.0,0,120.0,0.0,0.0,ideal stable
+4,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,130.0,128.0,200.0,0.0,0,4,100.0,0,160.0,0.0,0.0,ideal stable
+5,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,155.0,163.2,200.0,0.0,0,5,100.0,0,200.0,4.0,2.5,ideal stable + weekend treat
+6,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,180.0,198.4,200.0,0.0,0,6,100.0,0,240.0,8.0,5.0,ideal stable + weekend treat
+7,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,200.0,230.4,200.0,0.0,0,7,100.0,0,280.0,8.0,5.0,ideal stable
+8,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,220.0,262.4,200.0,0.0,0,8,100.0,0,320.0,8.0,5.0,ideal stable
+9,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,240.0,294.4,200.0,0.0,0,9,100.0,0,360.0,8.0,5.0,ideal stable
+10,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,260.0,326.4,200.0,0.0,0,10,100.0,0,400.0,8.0,5.0,ideal stable
+11,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,280.0,358.4,200.0,0.0,0,11,100.0,0,440.0,8.0,5.0,ideal stable
+12,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,304.5,393.6,200.0,0.0,0,12,100.0,0,480.0,12.0,7.5,ideal stable + weekend treat
+13,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,326.55,428.8,200.0,0.0,0,13,100.0,0,520.0,16.0,10.0,ideal stable + weekend treat
+14,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,341.89,460.8,200.0,0.0,0,14,100.0,0,560.0,16.0,10.0,ideal stable
+15,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,355.71,480.0,200.0,0.0,0,15,100.0,0,600.0,16.0,10.0,ideal stable
+16,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,368.13,480.0,200.0,0.0,0,16,100.0,0,640.0,16.0,10.0,ideal stable
+17,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,379.32,480.0,200.0,0.0,0,17,100.0,0,680.0,16.0,10.0,ideal stable
+18,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,389.39,480.0,200.0,0.0,0,18,100.0,0,720.0,16.0,10.0,ideal stable
+19,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,402.95,480.0,200.0,0.0,0,19,100.0,0,760.0,20.0,12.5,ideal stable + weekend treat
+20,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,415.16,480.0,200.0,0.0,0,20,100.0,0,800.0,24.0,15.0,ideal stable + weekend treat
+21,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,421.64,480.0,200.0,0.0,0,21,100.0,0,840.0,24.0,15.0,ideal stable
+22,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,427.48,480.0,200.0,0.0,0,22,100.0,0,880.0,24.0,15.0,ideal stable
+23,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,432.73,480.0,200.0,0.0,0,23,100.0,0,920.0,24.0,15.0,ideal stable
+24,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,437.46,480.0,200.0,0.0,0,24,100.0,0,960.0,24.0,15.0,ideal stable
+25,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,441.71,480.0,200.0,0.0,0,25,100.0,0,1000.0,24.0,15.0,ideal stable
+26,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,450.04,480.0,200.0,0.0,0,26,100.0,0,1040.0,28.0,17.5,ideal stable + weekend treat
+27,ideal,1.05,1.1,1.05,1.0,True,105.0,35.2,5.0,115.0,1.15,contaminated,sweet,True,True,False,False,False,1.0,457.54,480.0,200.0,0.0,0,27,100.0,0,1080.0,32.0,20.0,ideal stable + weekend treat
+28,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,459.78,480.0,200.0,0.0,0,28,100.0,0,1120.0,32.0,20.0,ideal stable
+29,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,461.8,480.0,200.0,0.0,0,29,100.0,0,1160.0,32.0,20.0,ideal stable
+30,ideal,1.0,1.0,0.95,1.0,True,100.0,32.0,0.0,115.0,1.15,safe,sweet,True,True,False,False,False,1.0,463.62,480.0,200.0,0.0,0,30,100.0,0,1200.0,32.0,20.0,ideal stable

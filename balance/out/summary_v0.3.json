@@ -1,0 +1,93 @@
+{
+  "summaries": [
+    {
+      "archetype": "ideal",
+      "sim_version": "0.3",
+      "days": 30,
+      "survived_days": 30,
+      "failed_days": 0,
+      "perfect_days": 30,
+      "outbreaks": 0,
+      "anomalies": 0,
+      "caravan_locked_days": 0,
+      "final_streak": 30,
+      "final_threat": 0,
+      "final_shield": 100.0,
+      "final_alloy": 480.0,
+      "alloy_cap": 480.0,
+      "final_build_progress": 1200.0,
+      "final_purifier_xp": 32.0,
+      "final_byproduct_value": 20.0,
+      "final_contamination_queue": 0.0,
+      "honesty_meta_score": 52.0
+    },
+    {
+      "archetype": "messy",
+      "sim_version": "0.3",
+      "days": 30,
+      "survived_days": 22,
+      "failed_days": 8,
+      "perfect_days": 18,
+      "outbreaks": 0,
+      "anomalies": 0,
+      "caravan_locked_days": 0,
+      "final_streak": 1,
+      "final_threat": 5,
+      "final_shield": 42.0,
+      "final_alloy": 480.0,
+      "alloy_cap": 480.0,
+      "final_build_progress": 1120.0,
+      "final_purifier_xp": 176.0,
+      "final_byproduct_value": 110.0,
+      "final_contamination_queue": 0.0,
+      "honesty_meta_score": 286.0
+    },
+    {
+      "archetype": "cheating",
+      "sim_version": "0.3",
+      "days": 30,
+      "survived_days": 30,
+      "failed_days": 0,
+      "perfect_days": 0,
+      "outbreaks": 0,
+      "anomalies": 9,
+      "caravan_locked_days": 26,
+      "final_streak": 30,
+      "final_threat": 4,
+      "final_shield": 68.0,
+      "final_alloy": 480.0,
+      "alloy_cap": 480.0,
+      "final_build_progress": 928.0,
+      "final_purifier_xp": 0.0,
+      "final_byproduct_value": 0.0,
+      "final_contamination_queue": 0.0,
+      "honesty_meta_score": 0.0
+    }
+  ],
+  "week1": {
+    "dt": {
+      "kcal": 2000.0,
+      "protein": 120.0,
+      "fat": 70.0,
+      "carb": 220.0
+    },
+    "ideal_day_macros": {
+      "kcal": 1350,
+      "protein_g": 85,
+      "fat_g": 37,
+      "carb_g": 142,
+      "kcal_pct": 0.675,
+      "protein_pct": 0.708,
+      "fat_pct": 0.529,
+      "carb_pct": 0.645
+    },
+    "alloy_per_day_meal_sum": 22.67,
+    "alloy_per_day_band_model": 22.67,
+    "days_to_costs": {
+      "hq2": 5.29,
+      "fabricator": 0.66,
+      "foundry": 1.76,
+      "hq3": 8.82
+    }
+  }
+}
