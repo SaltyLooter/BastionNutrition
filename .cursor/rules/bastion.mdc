@@ -1,0 +1,36 @@
+---
+description: BASTION project SSOT, stack, and slice priorities
+alwaysApply: true
+---
+
+# BASTION
+
+Habit-first КБЖУ city-builder survival. Goal: pleasant honest logging with cozy base fantasy — not competitive fairness or anti-cheat.
+
+## SSOT & repos
+
+- Product/design SSOT: Notion hub **BASTION** (not local HTML as live truth).
+- Code: `bastion-godot/` (Godot **4.3**). HTML/art boards = pitch archive.
+- GitHub primary: `https://github.com/SaltyLooter/FatBuild.git` (`origin`). Cursor Origin may exist as `cursor`.
+- Never commit `tools/Godot.app/`, `.venv/`, `bastion-godot/.godot/`, secrets.
+
+## Locked design (do not reopen casually)
+
+- Absolute macros → resources; default DT **2000 / Б120 / Ж70 / У220**; AlloyYield **32**.
+- Per-meal soft skverna for delight; **Night Resolve** uses OQ-01 day-band `CorruptionIn`.
+- Week-1 costs: HQ2 **120** / Fab **15** / Foundry **40** / HQ3 **200**.
+- Calendar day = local date (OQ-04); save `user://bastion_save.json`; auto-resolve at catch-up if meals pending.
+- No competitive mode; cheater arms race is wontfix.
+
+## Implementation norms
+
+- Prefer extending `GameState` + `main.gd` over new systems.
+- After slice changes: run Godot smoke  
+  `tools/Godot.app/Contents/MacOS/Godot --headless --path bastion-godot -s scripts/smoke_test.gd`
+- UI: dark-fantasy pixel world + clean readable chrome; avoid shame copy; Resolve = postcard not audit.
+- When polishing look: match `bastion-ui-kit.html` / `art/` — not generic debug panels.
+- Update Notion changelog for meaningful locks; keep replies concise (user prefers Russian, short).
+
+## Near-term priority
+
+Vertical slice feel → UI skin + living base → D0–D2 onboarding/sfx → sinks after HQ3. Defer clans, photo-AI, raids.
