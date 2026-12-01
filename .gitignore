@@ -8,3 +8,5 @@ bastion-godot/.godot/
 # Local Godot editor binary (install separately)
 tools/Godot.app/
 tools/*.dmg
+tools/*.zip
+tools/*.tpz

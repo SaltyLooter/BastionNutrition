@@ -4,9 +4,11 @@ signal state_changed
 signal delivery_delight(gain: Dictionary)
 signal toast_requested(title: String, text: String)
 signal log_requested(text: String, hot: bool)
+signal calendar_synced(had_auto_resolve: bool)
 
 ## Absolute КБЖУ → ресурсы (v0.3). Week-1 costs = GDD (120/15/40/200).
 ## DT = дневные нормы; meal даёт долю от дневного yield.
+## OQ-04: календарный день = local YYYY-MM-DD; авто Night Resolve на 00:00.
 const KCAL_T := 2000.0
 const PROT_T := 120.0
 const FAT_T := 70.0
@@ -24,6 +26,8 @@ const FAT_HEAVY := 1.60
 const ENERGY_UPKEEP := 8.0
 const LOGI_UPKEEP := 6.0
 const BADGE_STREAKS: Array[int] = [3, 7]
+const SAVE_PATH := "user://bastion_save.json"
+const SAVE_VERSION := 1
 
 const MEALS: Array[Dictionary] = [
 	{
@@ -58,6 +62,7 @@ const MEALS: Array[Dictionary] = [
 ]
 
 var day: int = 1
+var calendar_day: String = ""
 var streak: int = 0
 var energy: float = 50.0
 var alloy: float = 0.0
@@ -75,6 +80,210 @@ var hq_level: int = 1
 var hq_bonus: float = 0.0
 var owned: Dictionary = {"fabricator": false, "foundry": false}
 var badges: Dictionary = {"audit_3": false, "audit_7": false}
+## Shown once after midnight auto-resolve (or boot catch-up).
+var pending_resolve_view: Dictionary = {}
+var persist_enabled: bool = false
+## Tests can redirect save file.
+var save_path_override: String = ""
+var _save_timer: Timer
+
+
+func _ready() -> void:
+	# Autoload is named GameState; smoke instantiates an anonymous copy.
+	if name == "GameState":
+		persist_enabled = true
+		bootstrap()
+		_save_timer = Timer.new()
+		_save_timer.wait_time = 60.0
+		_save_timer.autostart = true
+		_save_timer.timeout.connect(func () -> void: sync_calendar())
+		add_child(_save_timer)
+		state_changed.connect(_autosave)
+
+
+func bootstrap() -> void:
+	load_game()
+	sync_calendar(true)
+	if calendar_day == "":
+		calendar_day = local_today()
+	save_game()
+
+
+func _autosave() -> void:
+	if persist_enabled:
+		save_game()
+
+
+func _save_path() -> String:
+	return save_path_override if save_path_override != "" else SAVE_PATH
+
+
+func local_today() -> String:
+	var t: Dictionary = Time.get_datetime_dict_from_system()
+	return "%04d-%02d-%02d" % [int(t.year), int(t.month), int(t.day)]
+
+
+func add_calendar_days(key: String, delta: int) -> String:
+	if key == "":
+		key = local_today()
+	var parts: PackedStringArray = key.split("-")
+	if parts.size() != 3:
+		return local_today()
+	var unix: int = Time.get_unix_time_from_datetime_dict({
+		"year": int(parts[0]),
+		"month": int(parts[1]),
+		"day": int(parts[2]),
+		"hour": 12,
+		"minute": 0,
+		"second": 0,
+	})
+	unix += delta * 86400
+	var t: Dictionary = Time.get_datetime_dict_from_unix_time(unix)
+	return "%04d-%02d-%02d" % [int(t.year), int(t.month), int(t.day)]
+
+
+func calendar_label() -> String:
+	if calendar_day == "":
+		return local_today()
+	return calendar_day
+
+
+func to_dict() -> Dictionary:
+	return {
+		"version": SAVE_VERSION,
+		"day": day,
+		"calendar_day": calendar_day,
+		"streak": streak,
+		"energy": energy,
+		"alloy": alloy,
+		"logi": logi,
+		"corr": corr,
+		"meals_today": meals_today,
+		"day_closed": day_closed,
+		"contaminated_today": contaminated_today,
+		"day_kcal": day_kcal,
+		"day_protein": day_protein,
+		"day_fat": day_fat,
+		"day_carb": day_carb,
+		"hq_level": hq_level,
+		"hq_bonus": hq_bonus,
+		"owned": owned.duplicate(true),
+		"badges": badges.duplicate(true),
+		"pending_resolve_view": pending_resolve_view.duplicate(true),
+	}
+
+
+func apply_dict(data: Dictionary) -> void:
+	day = int(data.get("day", 1))
+	calendar_day = str(data.get("calendar_day", ""))
+	streak = int(data.get("streak", 0))
+	energy = float(data.get("energy", 50.0))
+	alloy = float(data.get("alloy", 0.0))
+	logi = float(data.get("logi", 40.0))
+	corr = float(data.get("corr", 0.0))
+	meals_today = int(data.get("meals_today", 0))
+	day_closed = bool(data.get("day_closed", false))
+	contaminated_today = bool(data.get("contaminated_today", false))
+	day_kcal = float(data.get("day_kcal", 0.0))
+	day_protein = float(data.get("day_protein", 0.0))
+	day_fat = float(data.get("day_fat", 0.0))
+	day_carb = float(data.get("day_carb", 0.0))
+	hq_level = int(data.get("hq_level", 1))
+	hq_bonus = float(data.get("hq_bonus", 0.0))
+	var o: Dictionary = data.get("owned", {})
+	owned = {
+		"fabricator": bool(o.get("fabricator", false)),
+		"foundry": bool(o.get("foundry", false)),
+	}
+	var b: Dictionary = data.get("badges", {})
+	badges = {
+		"audit_3": bool(b.get("audit_3", false)),
+		"audit_7": bool(b.get("audit_7", false)),
+	}
+	pending_resolve_view = data.get("pending_resolve_view", {}).duplicate(true)
+	pending = {}
+
+
+func save_game() -> bool:
+	var path := _save_path()
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_warning("BASTION save failed: %s" % path)
+		return false
+	f.store_string(JSON.stringify(to_dict(), "\t"))
+	return true
+
+
+func load_game() -> bool:
+	var path := _save_path()
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return false
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return false
+	apply_dict(parsed)
+	return true
+
+
+func clear_save() -> void:
+	var path := _save_path()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
+func sync_calendar(quiet: bool = false) -> void:
+	var today := local_today()
+	if calendar_day == "":
+		calendar_day = today
+		state_changed.emit()
+		return
+	var had_auto := false
+	while calendar_day < today:
+		if not day_closed:
+			if meals_today > 0:
+				var data: Dictionary = resolve_day()
+				if not data.is_empty():
+					data["auto"] = true
+					pending_resolve_view = data
+					had_auto = true
+			else:
+				# Пустой день без поставок — тихий Lost Day (серия гаснет).
+				streak = 0
+				day_closed = true
+		_roll_to_next_calendar_day()
+	if had_auto and not quiet:
+		toast_requested.emit("НОЧЬ ПРОШЛА", "Итог прошлого дня закрыт автоматически.")
+	elif not quiet and had_auto == false and calendar_day == today:
+		pass
+	calendar_synced.emit(had_auto)
+	state_changed.emit()
+
+
+func _roll_to_next_calendar_day() -> void:
+	calendar_day = add_calendar_days(calendar_day if calendar_day != "" else local_today(), 1)
+	day += 1
+	meals_today = 0
+	day_closed = false
+	contaminated_today = false
+	day_kcal = 0.0
+	day_protein = 0.0
+	day_fat = 0.0
+	day_carb = 0.0
+	pending = {}
+
+
+func has_pending_resolve_view() -> bool:
+	return not pending_resolve_view.is_empty()
+
+
+func consume_pending_resolve_view() -> Dictionary:
+	var out: Dictionary = pending_resolve_view.duplicate(true)
+	pending_resolve_view = {}
+	save_game()
+	return out
 
 
 func convert_meal(meal: Dictionary) -> Dictionary:
@@ -313,6 +522,8 @@ func resolve_day() -> Dictionary:
 		"corruption_in": corr_in,
 		"day_fat": day_fat,
 		"new_badges": new_badges,
+		"calendar_day": calendar_day,
+		"auto": false,
 	}
 
 
@@ -333,20 +544,15 @@ func _unlock_streak_badges() -> Array[Dictionary]:
 
 
 func next_day() -> void:
-	day += 1
-	meals_today = 0
-	day_closed = false
-	contaminated_today = false
-	day_kcal = 0.0
-	day_protein = 0.0
-	day_fat = 0.0
-	day_carb = 0.0
-	pending = {}
+	## После итога: раннее «утро» следующего календарного дня (slice QoL / OQ-04 close early).
+	if not day_closed:
+		return
+	_roll_to_next_calendar_day()
 	state_changed.emit()
 	if streak > 0:
-		log_requested.emit("Доброе утро. Серия %d. Ядро ждёт завтрак." % streak, false)
+		log_requested.emit("Доброе утро (%s). Серия %d. Ядро ждёт завтрак." % [calendar_day, streak], false)
 	else:
-		log_requested.emit("Доброе утро, командир. Ядро ждёт завтрак.", false)
+		log_requested.emit("Доброе утро (%s), командир. Ядро ждёт завтрак." % calendar_day, false)
 
 
 func can_resolve() -> bool:

@@ -73,9 +73,21 @@ func _ready() -> void:
 	GameState.delivery_delight.connect(_on_delight)
 	GameState.toast_requested.connect(_show_toast)
 	GameState.log_requested.connect(_set_log)
+	GameState.calendar_synced.connect(_on_calendar_synced)
 	_refresh()
 	_show_screen("home")
 	_show_boot(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		GameState.sync_calendar()
+
+
+func _on_calendar_synced(had_auto_resolve: bool) -> void:
+	_refresh()
+	if had_auto_resolve and GameState.has_pending_resolve_view() and (_boot == null or not _boot.visible):
+		_present_resolve(GameState.consume_pending_resolve_view())
 
 
 func _load_textures() -> void:
@@ -437,7 +449,12 @@ func _build_boot() -> Control:
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(sub)
 	var start := _main_button("ВХОД", "Начать снабжение")
-	start.pressed.connect(func () -> void: _show_boot(false))
+	start.pressed.connect(func () -> void:
+		_show_boot(false)
+		GameState.sync_calendar()
+		if GameState.has_pending_resolve_view():
+			_present_resolve(GameState.consume_pending_resolve_view())
+	)
 	box.add_child(start)
 	return overlay
 
@@ -778,7 +795,16 @@ func _open_resolve() -> void:
 	var data: Dictionary = GameState.resolve_day()
 	if data.is_empty():
 		return
-	_resolve_title.text = str(data.title)
+	_present_resolve(data)
+
+
+func _present_resolve(data: Dictionary) -> void:
+	if data.is_empty():
+		return
+	var title := str(data.title)
+	if bool(data.get("auto", false)):
+		title = "Ночь закрыла день · " + title
+	_resolve_title.text = title
 	_resolve_lore.text = str(data.lore)
 	var band: String = str(data.get("fat_band", "safe"))
 	var band_color: Color = COL_GREEN
@@ -838,14 +864,22 @@ func _refresh() -> void:
 	_res_labels.alloy.text = str(int(round(GameState.alloy)))
 	_res_labels.logi.text = str(int(round(GameState.logi)))
 	_res_labels.corr.text = str(int(round(GameState.corr)))
-	_day_label.text = "День %d · серия %d · ядро %d" % [GameState.day, GameState.streak, GameState.hq_level]
+	_day_label.text = "День %d · %s · серия %d · ядро %d" % [
+		GameState.day,
+		GameState.calendar_label(),
+		GameState.streak,
+		GameState.hq_level,
+	]
 	_ember.modulate.a = 1.0 if GameState.streak > 0 else 0.0
 	_btn_resolve.disabled = not GameState.can_resolve()
 	if _meals_hint:
 		if GameState.day_closed:
-			_meals_hint.text = "День закрыт · жми «Дальше» в итоге"
+			_meals_hint.text = "День закрыт · «Дальше» = раннее утро / или ждать 00:00"
 		else:
-			_meals_hint.text = "Сегодня поставок: %d · потом «Итог дня»" % GameState.meals_today
+			_meals_hint.text = "Сегодня (%s) поставок: %d · потом «Итог дня»" % [
+				GameState.calendar_label(),
+				GameState.meals_today,
+			]
 	if _owned_list:
 		_owned_list.text = "На базе: " + ", ".join(GameState.owned_summary())
 	var weak: bool = GameState.energy < 40.0 or GameState.corr >= 40.0
