@@ -156,6 +156,46 @@ body.app {
 .val.logi { color: var(--green); }
 .val.corr { color: var(--rose); }
 
+.dt-panel {
+  padding: 8px 12px 10px;
+  background: rgba(255, 248, 240, 0.92);
+  border-bottom: 1px solid var(--line);
+}
+.dt-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+.dt-bars { display: grid; gap: 5px; }
+.dt-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+.dt-label { font-weight: 600; color: var(--text); }
+.dt-hint { color: var(--muted); text-align: right; }
+.dt-row.over .dt-hint { color: #8a4560; }
+.dt-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(210, 194, 174, 0.45);
+  overflow: hidden;
+}
+.dt-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.dt-fill.energy { background: var(--amber); }
+.dt-fill.alloy { background: var(--blue); }
+.dt-fill.logi { background: var(--green); }
+.dt-fill.corr { background: var(--rose); }
+.dt-row.over .dt-fill { opacity: 0.85; }
+
 .stage {
   flex: 1;
   min-height: 0;

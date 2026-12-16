@@ -46,6 +46,7 @@ Workflow: `.github/workflows/deploy-pages.yml` публикует содержи
 - Phase A social: fantasy-открытка другу (без КБЖУ); deep link `startapp=fire` — см. `js/social.js`
 - После HQ3: sinks сплава — грузовой отсек / дрон-ремонт / сад мха + смена очистителей (−скверна)
 - Дневник поставок (локальная история, без стыда)
+- Полоски нормы дня (DT) на home — ориентир, не оценка
 - Absolute КБЖУ → ресурсы (DT 2000/120/70/220, AlloyYield 32)
 - Поставка → delight toast → база/апгрейды → Night Resolve (OQ-01 bands)
 - Persist: `localStorage` (+ CloudStorage если доступен)

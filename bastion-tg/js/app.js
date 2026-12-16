@@ -106,6 +106,36 @@
     `).join("");
   }
 
+  function renderDtBars() {
+    const s = G.state;
+    const DT = G.DT;
+    const rows = [
+      { key: "kcal", label: "Ккал", cur: s.dayKcal, max: DT.kcal, tone: "energy" },
+      { key: "protein", label: "Белок", cur: s.dayProtein, max: DT.protein, tone: "alloy" },
+      { key: "fat", label: "Жир", cur: s.dayFat, max: DT.fat, tone: "corr" },
+      { key: "carb", label: "Углеводы", cur: s.dayCarb, max: DT.carb, tone: "logi" },
+    ];
+    $("#dt-bars").innerHTML = rows.map((r) => {
+      const ratio = r.max > 0 ? r.cur / r.max : 0;
+      const fill = Math.min(100, Math.round(ratio * 100));
+      const over = ratio > 1.01;
+      const hint = over
+        ? (r.key === "fat" ? "выше ориентира · материал для очистки" : "выше ориентира · база всё равно приняла")
+        : `${Math.round(r.cur)} / ${r.max}`;
+      return `
+        <div class="dt-row ${over ? "over" : ""}" data-k="${r.key}">
+          <div class="dt-meta">
+            <span class="dt-label">${r.label}</span>
+            <span class="dt-hint">${hint}</span>
+          </div>
+          <div class="dt-track" role="progressbar" aria-valuenow="${Math.round(r.cur)}" aria-valuemax="${r.max}" aria-label="${r.label}">
+            <div class="dt-fill ${r.tone}" style="width:${fill}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
   function refresh() {
     const s = G.state;
     $("#day-label").textContent = `День ${s.day} · ${s.calendarDay} · ядро ${s.hqLevel}`;
@@ -139,6 +169,7 @@
     if (baseBtn) baseBtn.disabled = needsOnboarding();
     renderRepeat();
     renderRes();
+    renderDtBars();
     renderShop();
     if (document.querySelector('.screen.active[data-screen="diary"]')) renderDiary();
     if (document.querySelector('.screen.active[data-screen="home"]')) {
