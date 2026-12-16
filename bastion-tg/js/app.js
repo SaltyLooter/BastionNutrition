@@ -129,6 +129,19 @@
   function renderDtBars() {
     const s = G.state;
     const DT = G.DT;
+    const collapsed = !!s.ui?.dtCollapsed;
+    const panel = $("#dt-panel");
+    const toggle = $("#dt-toggle");
+    panel?.classList.toggle("collapsed", collapsed);
+    if (toggle) {
+      toggle.textContent = collapsed
+        ? "Норма дня · развернуть"
+        : "Норма дня · ориентир, не оценка";
+    }
+    if (collapsed) {
+      $("#dt-bars").innerHTML = "";
+      return;
+    }
     const rows = [
       { key: "kcal", label: "Ккал", cur: s.dayKcal, max: DT.kcal, tone: "energy" },
       { key: "protein", label: "Белок", cur: s.dayProtein, max: DT.protein, tone: "alloy" },
@@ -652,6 +665,18 @@
       if (needsOnboarding()) return;
       renderDiary();
       showScreen("diary");
+      haptic("light");
+    });
+    $("#home-alloy-goal").addEventListener("click", () => {
+      if (needsOnboarding()) return;
+      if (!G.state.onboarding?.baseTeachDone) G.markBaseTeachSeen();
+      hideBaseTeach();
+      showScreen("base");
+      haptic("light");
+    });
+    $("#dt-toggle").addEventListener("click", () => {
+      G.setDtCollapsed(!G.state.ui?.dtCollapsed);
+      renderDtBars();
       haptic("light");
     });
     $("#d5-base-peek").addEventListener("click", () => {

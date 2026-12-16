@@ -162,12 +162,19 @@ body.app {
   border-bottom: 1px solid var(--line);
 }
 .dt-title {
+  display: block;
+  width: 100%;
+  text-align: left;
   font-size: 11px;
   font-weight: 600;
   color: var(--muted);
-  margin-bottom: 6px;
+  margin: 0 0 6px;
+  padding: 0;
   letter-spacing: 0.02em;
+  background: transparent;
+  border: none;
 }
+.dt-panel.collapsed .dt-title { margin-bottom: 0; }
 .dt-bars { display: grid; gap: 5px; }
 .dt-meta {
   display: flex;
@@ -363,6 +370,9 @@ body.app {
   font-weight: 600;
   margin-top: -2px;
   margin-bottom: 4px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(79, 143, 191, 0.35);
 }
 
 .dock {

@@ -143,6 +143,7 @@
       },
       titles: [],
       lastPostcard: null,
+      ui: { dtCollapsed: false },
     };
   }
 
@@ -656,11 +657,18 @@
       state = Object.assign(base, data, {
         onboarding: migrateOnboarding(data),
         owned: Object.assign({}, base.owned, data.owned || {}),
+        ui: Object.assign({}, base.ui, data.ui || {}),
       });
       return true;
     } catch (_) {
       return false;
     }
+  }
+
+  function setDtCollapsed(collapsed) {
+    if (!state.ui) state.ui = { dtCollapsed: false };
+    state.ui.dtCollapsed = !!collapsed;
+    save();
   }
 
   function reset() {
@@ -721,6 +729,7 @@
     toggleFavorite,
     toastBody,
     delightLine,
+    setDtCollapsed,
     fatBandLabel,
     get state() { return state; },
   };
