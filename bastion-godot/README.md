@@ -2,6 +2,8 @@
 
 Портретный прототип core loop: поставка → отклик базы → траты сплава → Night Resolve.
 
+UI skin: Press Start 2P + Manrope, key-art атмосфера базы, ward/fog VFX, ui-kit панели.
+
 ## Запуск
 
 В репо уже лежит бинарь: `../tools/Godot.app` (Godot 4.3).

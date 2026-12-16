@@ -1,11 +1,13 @@
 extends Control
 
+const COL_BG := Color("0a0b10")
 const COL_PANEL := Color("12151c")
 const COL_PANEL2 := Color("1a1f28")
 const COL_LINE := Color("3a4250")
 const COL_TEXT := Color("e8e2d8")
-const COL_MUTED := Color("8e97a3")
+const COL_MUTED := Color("a8b0bb")
 const COL_AMBER := Color("d4893a")
+const COL_TEAL := Color("3a9e96")
 const COL_BLUE := Color("6ea8ef")
 const COL_GREEN := Color("8fb84f")
 const COL_ROSE := Color("b84f78")
@@ -19,8 +21,8 @@ var _toast: PanelContainer
 var _toast_title: Label
 var _toast_body: Label
 var _btn_resolve: Button
-var _fog: ColorRect
-var _shield: Panel
+var _fog: TextureRect
+var _shield: CanvasItem
 var _crate: ColorRect
 var _pulse_amber: ColorRect
 var _pulse_teal: ColorRect
@@ -31,6 +33,7 @@ var _clean: TextureRect
 var _fabricator_col: Control
 var _foundry_col: Control
 var _hq_label: Label
+var _hq_pin: Control
 var _boot: Control
 var _confirm_name: Label
 var _confirm_lead: Label
@@ -49,6 +52,7 @@ var _resolve_list: VBoxContainer
 var _meals_hint: Label
 var _pop_layer: Control
 var _world: Control
+var _aura: CanvasItem
 var _custom_vals: Dictionary = {"kcal": 600.0, "protein": 35.0, "fat": 20.0, "carb": 55.0}
 var _custom_labels: Dictionary = {}
 var _custom_preview: HFlowContainer
@@ -57,8 +61,13 @@ var _tex_cargo: Texture2D
 var _tex_clean: Texture2D
 var _tex_fabricator: Texture2D
 var _tex_foundry: Texture2D
+var _tex_ward: Texture2D
 var _tex_ember: Texture2D
 var _tex_key: Texture2D
+var _tex_fog: Texture2D
+var _tex_pulse: Texture2D
+var _font_display: Font
+var _font_body: Font
 var _ui_root: VBoxContainer
 
 
@@ -77,6 +86,7 @@ func _ready() -> void:
 	_refresh()
 	_show_screen("home")
 	_show_boot(true)
+	_start_idle_motion()
 
 
 func _notification(what: int) -> void:
@@ -96,8 +106,31 @@ func _load_textures() -> void:
 	_tex_clean = load("res://assets/buildings/sprite-scrubber.png")
 	_tex_fabricator = load("res://assets/buildings/sprite-fabricator.png")
 	_tex_foundry = load("res://assets/buildings/sprite-foundry.png")
+	_tex_ward = load("res://assets/buildings/sprite-ward.png")
 	_tex_ember = load("res://assets/vfx/vfx-streak-ember.jpg")
 	_tex_key = load("res://assets/key-art-bastion.jpg")
+	_tex_fog = load("res://assets/vfx/vfx-corruption-fog.jpg")
+	_tex_pulse = load("res://assets/vfx/vfx-delivery-pulse.jpg")
+	_font_display = load("res://assets/fonts/PressStart2P-Regular.ttf")
+	_font_body = load("res://assets/fonts/Manrope-Variable.ttf")
+
+
+func _start_idle_motion() -> void:
+	if _hq:
+		var bob := create_tween()
+		bob.set_loops()
+		bob.tween_property(_hq, "modulate", Color(1.08, 1.04, 0.95, 1.0), 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		bob.tween_property(_hq, "modulate", Color(1.0, 1.0, 1.0, 1.0), 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _aura:
+		var glow := create_tween()
+		glow.set_loops()
+		glow.tween_property(_aura, "modulate:a", 0.42, 2.0).set_trans(Tween.TRANS_SINE)
+		glow.tween_property(_aura, "modulate:a", 0.24, 2.0).set_trans(Tween.TRANS_SINE)
+	if _shield:
+		var ring := create_tween()
+		ring.set_loops()
+		ring.tween_property(_shield, "modulate:a", 0.9, 2.6).set_trans(Tween.TRANS_SINE)
+		ring.tween_property(_shield, "modulate:a", 0.5, 2.6).set_trans(Tween.TRANS_SINE)
 
 
 func _build_ui() -> void:
@@ -125,7 +158,7 @@ func _build_top() -> PanelContainer:
 	var wrap := _bar_panel()
 	var inner := HBoxContainer.new()
 	inner.alignment = BoxContainer.ALIGNMENT_CENTER
-	var logo := _make_label("БАСТИОН", 26, COL_AMBER)
+	var logo := _make_label("БАСТИОН", 14, COL_AMBER, true)
 	logo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_child(logo)
 	var day_box := HBoxContainer.new()
@@ -158,8 +191,8 @@ func _build_resources() -> PanelContainer:
 		var cell := PanelContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("12151c")
-		sb.border_color = Color(item[2].r, item[2].g, item[2].b, 0.35)
+		sb.bg_color = Color("1a1f28")
+		sb.border_color = Color(item[2].r, item[2].g, item[2].b, 0.5)
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(10)
 		cell.add_theme_stylebox_override("panel", sb)
@@ -182,9 +215,9 @@ func _build_resources() -> PanelContainer:
 func _bar_panel() -> PanelContainer:
 	var wrap := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.08, 0.92)
+	sb.bg_color = Color(0.05, 0.06, 0.08, 0.94)
 	sb.border_width_bottom = 1
-	sb.border_color = Color(0.23, 0.26, 0.31, 0.8)
+	sb.border_color = Color(0.83, 0.54, 0.23, 0.22)
 	wrap.add_theme_stylebox_override("panel", sb)
 	return wrap
 
@@ -197,49 +230,56 @@ func _build_home(parent: Control) -> Control:
 
 	_world = Control.new()
 	_world.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_world.clip_contents = true
 	screen.add_child(_world)
 
+	# Flat calm stage — contrast comes from lifted sprites, not stacked washes
 	var sky := ColorRect.new()
-	sky.color = Color("0b0d14")
+	sky.color = Color("1c222c")
 	sky.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_world.add_child(sky)
 
-	var glow := ColorRect.new()
-	glow.color = Color(0.83, 0.54, 0.23, 0.08)
-	glow.anchor_left = 0.25
-	glow.anchor_right = 0.75
-	glow.anchor_top = 0.0
-	glow.anchor_bottom = 0.4
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world.add_child(glow)
-
 	var ground := ColorRect.new()
-	ground.color = Color("141820")
+	ground.color = Color("171c24")
 	ground.anchor_left = 0.0
 	ground.anchor_right = 1.0
-	ground.anchor_top = 0.7
+	ground.anchor_top = 0.72
 	ground.anchor_bottom = 1.0
 	_world.add_child(ground)
 
-	# Hollow ward ring (border only — no teal fill plate)
-	_shield = Panel.new()
+	var ground_line := ColorRect.new()
+	ground_line.color = Color(0.83, 0.54, 0.23, 0.2)
+	ground_line.anchor_left = 0.12
+	ground_line.anchor_right = 0.88
+	ground_line.anchor_top = 0.72
+	ground_line.anchor_bottom = 0.724
+	ground_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world.add_child(ground_line)
+
+	_aura = null
+
+	# Hollow ward ring (border only, low contrast)
+	var shield_panel := Panel.new()
 	var shield_sb := StyleBoxFlat.new()
-	shield_sb.bg_color = Color(0.23, 0.62, 0.59, 0.03)
-	shield_sb.border_color = Color(0.23, 0.62, 0.59, 0.4)
+	shield_sb.bg_color = Color(0.23, 0.62, 0.59, 0.015)
+	shield_sb.border_color = Color(0.55, 0.85, 0.82, 0.28)
 	shield_sb.set_border_width_all(2)
 	shield_sb.set_corner_radius_all(999)
-	_shield.add_theme_stylebox_override("panel", shield_sb)
-	_shield.anchor_left = 0.06
-	_shield.anchor_right = 0.94
-	_shield.anchor_top = 0.02
-	_shield.anchor_bottom = 0.78
-	_shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world.add_child(_shield)
+	shield_panel.add_theme_stylebox_override("panel", shield_sb)
+	shield_panel.anchor_left = 0.1
+	shield_panel.anchor_right = 0.9
+	shield_panel.anchor_top = 0.04
+	shield_panel.anchor_bottom = 0.7
+	shield_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_world.add_child(shield_panel)
+	_shield = shield_panel
 
-	_fog = ColorRect.new()
-	_fog.color = Color(0.72, 0.31, 0.47, 0.2)
+	_fog = TextureRect.new()
+	_fog.texture = _tex_fog
+	_fog.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fog.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_fog.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_fog.modulate.a = 0.0
+	_fog.modulate = Color(1.0, 0.7, 0.85, 0.0)
 	_fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_world.add_child(_fog)
 
@@ -253,7 +293,9 @@ func _build_home(parent: Control) -> Control:
 	city.add_child(cargo_box)
 
 	var hq_box := _building_pin(_tex_hq, "Ядро 1", Vector2(0.26, 0.0), Vector2(0.74, 0.96), true)
+	_hq_pin = hq_box
 	_hq = hq_box.get_meta("sprite")
+	_hq.pivot_offset = Vector2(120, 220)
 	_hq_label = hq_box.get_meta("label")
 	city.add_child(hq_box)
 
@@ -305,8 +347,8 @@ func _build_home(parent: Control) -> Control:
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var log_panel := PanelContainer.new()
 	var lsb := StyleBoxFlat.new()
-	lsb.bg_color = Color(0.04, 0.05, 0.07, 0.88)
-	lsb.border_color = Color(0.23, 0.26, 0.31, 0.7)
+	lsb.bg_color = Color(0.12, 0.14, 0.18, 0.92)
+	lsb.border_color = Color(0.83, 0.54, 0.23, 0.28)
 	lsb.set_border_width_all(1)
 	lsb.set_corner_radius_all(12)
 	log_panel.add_theme_stylebox_override("panel", lsb)
@@ -389,22 +431,23 @@ func _building_pin(tex: Texture2D, caption: String, top_left: Vector2, bottom_ri
 	sprite.anchor_top = 0.0
 	sprite.anchor_bottom = 0.8
 	sprite.pivot_offset = Vector2(100, 200)
-	if hero:
-		sprite.modulate = Color(1.06, 1.03, 0.96)
+	sprite.modulate = Color(1.02, 1.01, 1.0)
 	pin.add_child(sprite)
 
 	var label_wrap := PanelContainer.new()
-	label_wrap.anchor_left = 0.12
-	label_wrap.anchor_right = 0.88
+	label_wrap.anchor_left = 0.1
+	label_wrap.anchor_right = 0.9
 	label_wrap.anchor_top = 0.8
-	label_wrap.anchor_bottom = 0.96
+	label_wrap.anchor_bottom = 0.98
 	var lsb := StyleBoxFlat.new()
-	lsb.bg_color = Color(0.05, 0.06, 0.08, 0.82)
+	lsb.bg_color = Color(0.12, 0.14, 0.18, 0.92)
+	lsb.border_color = Color(0.83, 0.54, 0.23, 0.35)
+	lsb.set_border_width_all(1)
 	lsb.set_corner_radius_all(8)
 	label_wrap.add_theme_stylebox_override("panel", lsb)
-	var label := _make_label(caption, 18 if hero else 15, COL_TEXT)
+	var label := _make_label(caption, 18 if hero else 16, COL_TEXT)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label_wrap.add_child(_margin(label, 5, 8))
+	label_wrap.add_child(_margin(label, 6, 8))
 	pin.add_child(label_wrap)
 
 	pin.set_meta("sprite", sprite)
@@ -441,7 +484,7 @@ func _build_boot() -> Control:
 	box.add_theme_constant_override("separation", 16)
 	overlay.add_child(box)
 
-	var title := _make_label("БАСТИОН", 42, COL_AMBER)
+	var title := _make_label("БАСТИОН", 22, COL_AMBER, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var sub := _make_label("Каждый приём пищи — ход выживания крепости.", 22, COL_TEXT)
@@ -657,10 +700,10 @@ func _build_confirm(parent: Control) -> Control:
 	parent.add_child(screen)
 	var body := _scroll_body()
 	var box: VBoxContainer = body.get_meta("box")
-	box.add_child(_make_label("Карточка поставки", 34, COL_TEXT))
+	box.add_child(_make_label("Карточка поставки", 16, COL_AMBER, true))
 	_confirm_lead = _make_label("—", 20, COL_MUTED)
 	box.add_child(_confirm_lead)
-	var card := _styled_panel(COL_PANEL)
+	var card := _styled_panel(COL_PANEL, Color(0.83, 0.54, 0.23, 0.4))
 	var cv := VBoxContainer.new()
 	_confirm_name = _make_label("Еда", 28, COL_TEXT)
 	_confirm_chips = HFlowContainer.new()
@@ -695,9 +738,9 @@ func _build_base(parent: Control) -> Control:
 	parent.add_child(screen)
 	var body := _scroll_body()
 	var box: VBoxContainer = body.get_meta("box")
-	box.add_child(_make_label("База · траты сплава", 34, COL_TEXT))
+	box.add_child(_make_label("База", 18, COL_AMBER, true))
 	box.add_child(_make_label("Сплав из белка идёт в рост крепости.", 20, COL_MUTED))
-	var card := _styled_panel(COL_PANEL)
+	var card := _styled_panel(COL_PANEL, COL_TEAL)
 	var cv := VBoxContainer.new()
 	var row := HBoxContainer.new()
 	_shop_hq = _make_label("Уровень ядра: 1", 22, COL_TEXT)
@@ -733,9 +776,9 @@ func _build_resolve(parent: Control) -> Control:
 	parent.add_child(screen)
 	var body := _scroll_body()
 	var box: VBoxContainer = body.get_meta("box")
-	box.add_child(_make_label("Итог дня", 34, COL_TEXT))
+	box.add_child(_make_label("Итог дня", 18, COL_AMBER, true))
 	box.add_child(_make_label("Вечерняя открытка бастиона — не проверка и не стыд.", 20, COL_MUTED))
-	var card := _styled_panel(COL_PANEL)
+	var card := _styled_panel(COL_PANEL, Color(0.83, 0.54, 0.23, 0.55))
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 12)
 	_resolve_title = _make_label("День снабжения", 28, COL_TEXT)
@@ -883,13 +926,10 @@ func _refresh() -> void:
 	if _owned_list:
 		_owned_list.text = "На базе: " + ", ".join(GameState.owned_summary())
 	var weak: bool = GameState.energy < 40.0 or GameState.corr >= 40.0
-	var shield_sb := StyleBoxFlat.new()
-	shield_sb.bg_color = Color(0.72, 0.31, 0.47, 0.05) if weak else Color(0.23, 0.62, 0.59, 0.04)
-	shield_sb.border_color = Color(0.72, 0.31, 0.47, 0.55) if weak else Color(0.23, 0.62, 0.59, 0.45)
-	shield_sb.set_border_width_all(3)
-	shield_sb.set_corner_radius_all(999)
-	_shield.add_theme_stylebox_override("panel", shield_sb)
-	_fog.modulate.a = 0.65 if GameState.corr > 0.0 else 0.0
+	if _shield:
+		_shield.modulate = Color(1.0, 0.65, 0.8, 1.0) if weak else Color(1, 1, 1, 1)
+	if _fog:
+		_fog.modulate.a = 0.55 if GameState.corr > 0.0 else 0.0
 	_hq_label.text = "Ядро %d" % GameState.hq_level
 	_hq.scale = Vector2.ONE * (1.0 + float(GameState.hq_level - 1) * 0.06)
 	if _fabricator_col:
@@ -1023,13 +1063,16 @@ func _show_screen(name: String) -> void:
 		(_screens[k] as Control).visible = (k == name)
 
 
-func _styled_panel(color: Color) -> PanelContainer:
+func _styled_panel(color: Color, accent: Color = COL_LINE) -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
-	sb.border_color = COL_LINE
+	sb.border_color = accent
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(14)
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(0, 3)
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
@@ -1066,9 +1109,12 @@ func _scroll_body() -> MarginContainer:
 func _make_dock() -> PanelContainer:
 	var bg := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.08, 0.96)
-	sb.border_width_top = 1
-	sb.border_color = Color(0.23, 0.26, 0.31, 0.85)
+	sb.bg_color = Color(0.05, 0.06, 0.08, 0.97)
+	sb.border_width_top = 2
+	sb.border_color = Color(0.83, 0.54, 0.23, 0.35)
+	sb.shadow_color = Color(0, 0, 0, 0.4)
+	sb.shadow_size = 12
+	sb.shadow_offset = Vector2(0, -4)
 	bg.add_theme_stylebox_override("panel", sb)
 	var dock := VBoxContainer.new()
 	dock.add_theme_constant_override("separation", 10)
@@ -1077,11 +1123,15 @@ func _make_dock() -> PanelContainer:
 	return bg
 
 
-func _make_label(text: String, size: int, color: Color) -> Label:
+func _make_label(text: String, size: int, color: Color, display: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	if display and _font_display:
+		l.add_theme_font_override("font", _font_display)
+	elif _font_body:
+		l.add_theme_font_override("font", _font_body)
 	return l
 
 
@@ -1091,13 +1141,16 @@ func _main_button(eyebrow: String, title: String) -> Button:
 	b.custom_minimum_size = Vector2(0, 108)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("c98736")
-	sb.border_color = Color("d9a24f")
+	sb.border_color = Color("e0b56a")
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(14)
 	sb.content_margin_top = 18
 	sb.content_margin_bottom = 18
 	sb.content_margin_left = 20
 	sb.content_margin_right = 20
+	sb.shadow_color = Color(0.83, 0.54, 0.23, 0.35)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 4)
 	b.add_theme_stylebox_override("normal", sb)
 	var sbh := sb.duplicate() as StyleBoxFlat
 	sbh.bg_color = Color("d4893a")
@@ -1105,6 +1158,8 @@ func _main_button(eyebrow: String, title: String) -> Button:
 	b.add_theme_stylebox_override("pressed", sbh)
 	b.add_theme_color_override("font_color", Color("1a1208"))
 	b.add_theme_font_size_override("font_size", 26)
+	if _font_body:
+		b.add_theme_font_override("font", _font_body)
 	return b
 
 
@@ -1113,15 +1168,21 @@ func _quiet_button(title: String) -> Button:
 	b.text = title
 	b.custom_minimum_size = Vector2(0, 68)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0)
+	sb.bg_color = Color(0.1, 0.12, 0.16, 0.9)
 	sb.border_color = COL_LINE
 	sb.set_border_width_all(1)
 	sb.set_corner_radius_all(12)
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
 	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_color_override("font_color", COL_MUTED)
+	var sbh := sb.duplicate() as StyleBoxFlat
+	sbh.border_color = COL_AMBER
+	sbh.bg_color = Color(0.14, 0.16, 0.2, 0.95)
+	b.add_theme_stylebox_override("hover", sbh)
+	b.add_theme_color_override("font_color", COL_TEXT)
 	b.add_theme_font_size_override("font_size", 22)
+	if _font_body:
+		b.add_theme_font_override("font", _font_body)
 	return b
 
 
@@ -1142,13 +1203,16 @@ func _list_button(body: String, tag: String) -> Button:
 	b.add_theme_stylebox_override("normal", sb)
 	var sbh := sb.duplicate() as StyleBoxFlat
 	sbh.bg_color = Color("222833")
+	sbh.border_color = Color(0.83, 0.54, 0.23, 0.45)
 	b.add_theme_stylebox_override("hover", sbh)
 	b.add_theme_color_override("font_color", COL_TEXT)
 	b.add_theme_font_size_override("font_size", 22)
+	if _font_body:
+		b.add_theme_font_override("font", _font_body)
 	return b
 
 
 func _chip(text: String, color: Color) -> PanelContainer:
-	var p := _styled_panel(Color("0d1016"))
+	var p := _styled_panel(Color("0d1016"), Color(color.r, color.g, color.b, 0.45))
 	p.add_child(_margin(_make_label(text, 18, color), 8, 12))
 	return p
