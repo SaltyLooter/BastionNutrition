@@ -109,6 +109,10 @@
     $("#hq-label").textContent = `Ядро ${s.hqLevel}`;
     $("#log-card").textContent = `Бортжурнал: ${s.log}`;
     $("#log-card").classList.toggle("hot", false);
+    document.querySelector(".stage")?.classList.toggle("has-garden", !!s.owned.moss_garden);
+    $("#pin-fabricator")?.classList.toggle("hidden", !s.owned.fabricator);
+    $("#pin-foundry")?.classList.toggle("hidden", !s.owned.foundry);
+    $("#pin-garden")?.classList.toggle("hidden", !s.owned.moss_garden);
 
     const canResolve = s.mealsToday > 0 && !s.dayClosed;
     const readyPostcard = s.mealsToday >= 2 && !s.dayClosed;
@@ -240,20 +244,32 @@
     const owned = [`Ядро ${s.hqLevel}`];
     if (s.owned.fabricator) owned.push("Фабрикатор");
     if (s.owned.foundry) owned.push("Плавильня");
+    if (s.owned.cargo_bay) owned.push("Грузовой отсек");
+    if (s.owned.repair_dock) owned.push("Дрон-ремонт");
+    if (s.owned.moss_garden) owned.push("Сад мха");
     $("#shop-owned").textContent = `На базе: ${owned.join(", ")}`;
     const ups = G.availableUpgrades();
+    const emptyLead = s.hqLevel >= 3
+      ? "Постоянные слоты заняты. Если есть скверна — доступна смена очистителей."
+      : "Пока всё построено на этом этапе.";
     $("#upgrade-list").innerHTML = ups.length ? ups.map((u) => `
-      <button class="upgrade-btn" type="button" data-up="${u.id}" ${s.alloy < u.cost ? "disabled" : ""}>
+      <button class="upgrade-btn ${u.repeatable ? "upgrade-soft" : ""}" type="button" data-up="${u.id}" ${s.alloy < u.cost ? "disabled" : ""}>
         <strong>${u.name} · ${u.cost} сплава</strong>
         <span>${u.desc}</span>
       </button>
-    `).join("") : `<p class="lead">Пока всё построено на этом этапе.</p>`;
+    `).join("") : `<p class="lead">${emptyLead}</p>`;
     $all("[data-up]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (G.buyUpgrade(btn.dataset.up)) {
+        const id = btn.dataset.up;
+        if (G.buyUpgrade(id)) {
           haptic("success");
-          showToast("УЛУЧШЕНИЕ", "Установлено на базе.");
-          showScreen("home");
+          if (id === "scrub_shift") {
+            showToast("ОЧИСТКА", "Смена отработала. Скверна — материал, не вина.");
+            showScreen("home");
+          } else {
+            showToast("УЛУЧШЕНИЕ", "Установлено на базе.");
+            showScreen("home");
+          }
         }
       });
     });

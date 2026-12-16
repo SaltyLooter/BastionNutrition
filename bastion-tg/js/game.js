@@ -20,7 +20,18 @@
     { name: "Торт", blurb: "Честно заносим угощение", kcal: 480, protein: 6, fat: 26, carb: 58, note: "Скверна в контейнере — очистители уже улыбаются.", tag: "угощение", treat: true },
   ];
 
-  const COSTS = { hq2: 120, fabricator: 15, foundry: 40, hq3: 200 };
+  const COSTS = {
+    hq2: 120,
+    fabricator: 15,
+    foundry: 40,
+    hq3: 200,
+    // Post-HQ3 QoL sinks (alloy spend, not anti-cheat)
+    cargo_bay: 25,
+    repair_dock: 35,
+    moss_garden: 40,
+    scrub_shift: 20,
+  };
+  const SCRUB_SHIFT_CORR = 18;
 
   function todayKey() {
     const d = new Date();
@@ -56,7 +67,13 @@
       dayCarb: 0,
       hqLevel: 1,
       hqBonus: 0,
-      owned: { fabricator: false, foundry: false },
+      owned: {
+        fabricator: false,
+        foundry: false,
+        cargo_bay: false,
+        repair_dock: false,
+        moss_garden: false,
+      },
       badges: { audit_3: false, audit_7: false },
       pendingResolve: null,
       lastMeal: null,
@@ -125,7 +142,9 @@
   function convertMeal(meal) {
     const energy = Math.round((meal.kcal / DT.kcal) * CORE_CAPACITY);
     const alloy = Math.round((meal.protein / DT.protein) * ALLOY_YIELD * (1 + state.hqBonus));
-    const logi = Math.round((meal.carb / DT.carb) * LOGISTICS_YIELD);
+    let logi = Math.round((meal.carb / DT.carb) * LOGISTICS_YIELD);
+    if (state.owned.fabricator) logi = Math.round(logi * 1.08);
+    if (state.hqLevel >= 3) logi = Math.round(logi * 1.1); // HQ3 soft caps +10%
     const corr = Math.round(Math.max(0, meal.fat - FAT_MEAL_SOFT) * CORR_PER_FAT_G);
     return { energy, alloy, logi, corr };
   }
@@ -153,9 +172,31 @@
   function availableUpgrades() {
     const out = [];
     if (state.hqLevel === 1) out.push({ id: "hq2", name: "Ядро → 2", desc: "+5% к добыче сплава", cost: COSTS.hq2 });
-    if (!state.owned.fabricator) out.push({ id: "fabricator", name: "Фабрикатор", desc: "Логистика базы ощущается быстрее", cost: COSTS.fabricator });
+    if (!state.owned.fabricator) out.push({ id: "fabricator", name: "Фабрикатор", desc: "+8% логистики с поставок", cost: COSTS.fabricator });
     if (state.hqLevel >= 2 && !state.owned.foundry) out.push({ id: "foundry", name: "Плавильня", desc: "+10% к добыче сплава", cost: COSTS.foundry });
-    if (state.hqLevel === 2) out.push({ id: "hq3", name: "Ядро → 3", desc: "Стретч-цель недели", cost: COSTS.hq3 });
+    if (state.hqLevel === 2) out.push({ id: "hq3", name: "Ядро → 3", desc: "Стретч недели · soft caps +10% логистики", cost: COSTS.hq3 });
+
+    // After HQ3: QoL sinks so alloy keeps feeling spent
+    if (state.hqLevel >= 3) {
+      if (!state.owned.cargo_bay) {
+        out.push({ id: "cargo_bay", name: "Грузовой отсек", desc: "Каждое утро +8 логистики", cost: COSTS.cargo_bay });
+      }
+      if (!state.owned.repair_dock) {
+        out.push({ id: "repair_dock", name: "Дрон-ремонт", desc: "После удачного дня +4 энергии", cost: COSTS.repair_dock });
+      }
+      if (!state.owned.moss_garden) {
+        out.push({ id: "moss_garden", name: "Сад мха", desc: "Уют базы · косметика руин", cost: COSTS.moss_garden });
+      }
+      if (state.corr >= 8) {
+        out.push({
+          id: "scrub_shift",
+          name: "Смена очистителей",
+          desc: `−${SCRUB_SHIFT_CORR} скверны · без стыда, просто работа`,
+          cost: COSTS.scrub_shift,
+          repeatable: true,
+        });
+      }
+    }
     return out;
   }
 
@@ -167,6 +208,15 @@
     if (id === "fabricator") state.owned.fabricator = true;
     if (id === "foundry") { state.owned.foundry = true; state.hqBonus += 0.1; }
     if (id === "hq3") { state.hqLevel = 3; state.hqBonus += 0.05; }
+    if (id === "cargo_bay") state.owned.cargo_bay = true;
+    if (id === "repair_dock") state.owned.repair_dock = true;
+    if (id === "moss_garden") state.owned.moss_garden = true;
+    if (id === "scrub_shift") {
+      state.corr = Math.max(0, state.corr - SCRUB_SHIFT_CORR);
+      state.log = "Очистители отработали смену. Скверна ушла в контейнеры — это материал, не вина.";
+      save();
+      return true;
+    }
     state.log = `${u.name}: сплав ушёл в рост базы.`;
     save();
     return true;
@@ -277,6 +327,7 @@
     }
 
     state.streak = survived ? state.streak + 1 : 0;
+    if (survived && state.owned.repair_dock) state.energy += 4;
     const newBadges = unlockBadges();
     state.corr = Math.max(state.corr, corrIn);
     if (band === "outbreak") state.corr = Math.max(0, state.corr - 10);
@@ -316,6 +367,7 @@
     state.dayProtein = 0;
     state.dayFat = 0;
     state.dayCarb = 0;
+    if (state.owned.cargo_bay) state.logi += 8;
   }
 
   function nextDay() {
@@ -368,7 +420,10 @@
       if (!raw) return false;
       const data = JSON.parse(raw);
       const base = freshState();
-      state = Object.assign(base, data, { onboarding: migrateOnboarding(data) });
+      state = Object.assign(base, data, {
+        onboarding: migrateOnboarding(data),
+        owned: Object.assign({}, base.owned, data.owned || {}),
+      });
       return true;
     } catch (_) {
       return false;
