@@ -19,7 +19,7 @@ Workflow: `.github/workflows/deploy-pages.yml` публикует содержи
 
 Ожидаемый URL (project site):
 
-`https://saltylooter.github.io/FatBuild/`
+`https://saltylooter.github.io/BastionNutrition/`
 
 **Важно:** на GitHub Free Pages для **private** репо недоступны — репо нужно сделать public (или Pro / Cloudflare).
 

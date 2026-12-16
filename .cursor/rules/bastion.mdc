@@ -12,7 +12,7 @@ Habit-first КБЖУ city-builder survival. Goal: pleasant honest logging with c
 - Product/design SSOT: Notion hub **BASTION** (not local HTML as live truth).
 - **Primary client: Telegram Mini App** in `bastion-tg/` ([WebApps docs](https://core.telegram.org/bots/webapps)).
 - `bastion-godot/` = archived vertical-slice sandbox (Godot 4.3), not the ship target.
-- GitHub primary: `https://github.com/SaltyLooter/FatBuild.git` (`origin`). Cursor Origin may exist as `cursor`.
+- GitHub primary: `https://github.com/SaltyLooter/BastionNutrition.git` (`origin`). Cursor Origin may exist as `cursor`.
 - Never commit `tools/Godot.app/`, `.venv/`, `bastion-godot/.godot/`, secrets.
 
 ## Locked design (do not reopen casually)
