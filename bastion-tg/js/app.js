@@ -483,7 +483,7 @@
 
     const seriesText = card.survived
       ? (streakNow >= 2 ? `Огонёк серии · ${streakNow}` : "Огонёк жив")
-      : "Завтра начнём снова — база держится";
+      : "Огонёк можно зажечь снова — без стыда";
     const fullRows = [
       ["Снабжение", `${card.mealsToday} поставок · тепло на базе`, false],
       ["Щит", card.energyOk ? "Держал поле" : "Тихий день на посту", !card.energyOk],

@@ -542,14 +542,17 @@
     const outbreak = band === "outbreak";
     const survived = energyOk && logiOk && !outbreak;
     const mealSoft = state.contaminatedToday;
+    const prevStreak = state.streak;
     let title = "День снабжения";
     let lore = "День закрыт. Руины дышат спокойнее.";
     if (outbreak) {
       title = "Вспышка скверны";
       lore = "Жир ушёл далеко за норму. Это шторм, не стыд — завтра светлее.";
     } else if (!survived) {
-      title = "День на посту";
-      lore = "База всё ещё держится. Командир на месте.";
+      title = prevStreak > 0 ? "Пауза серии" : "День на посту";
+      lore = prevStreak > 0
+        ? "Вчерашняя буря прошла. Командир ещё на посту — огонёк можно зажечь снова."
+        : "База всё ещё держится. Командир на месте.";
     } else if (band === "heavy") {
       title = "Тяжёлая очистка";
       lore = "Очистители переработают скверну. Честный лог уже помог.";
@@ -627,8 +630,12 @@
             hadAuto = true;
           }
         } else {
+          const hadStreak = state.streak > 0;
           state.streak = 0;
           state.dayClosed = true;
+          if (hadStreak) {
+            state.log = "Вчера без поставки — огонёк уснул. База ждёт, когда будет удобно.";
+          }
         }
       }
       rollNextDay();
