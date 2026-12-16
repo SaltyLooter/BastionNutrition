@@ -799,12 +799,7 @@
         showDelight(mealName);
         return;
       }
-      showToast("ПОСТАВКА ПРИНЯТА", [
-        gain.energy && "ядро вспыхнуло",
-        gain.alloy && "сплав принят",
-        gain.logi && "склад пополнился",
-        gain.corr && "скверна ушла в очистку",
-      ].filter(Boolean).join(" · ") || "База отозвалась.");
+      showToast("ПОСТАВКА ПРИНЯТА", G.toastBody(gain));
       haptic("success");
       renderMeals();
       showScreen("home");

@@ -33,6 +33,49 @@
   };
   const SCRUB_SHIFT_CORR = 18;
 
+  // Safe copy bank (03 / Habit Pleasure) — no shame, no body talk
+  const DELIGHT_LINES = [
+    "Поставка принята. Щит теплее.",
+    "Ядро вспыхнуло от честной записи.",
+    "Склад кивнул. Можно жить дальше.",
+    "База отозвалась мягко и сразу.",
+  ];
+  const TREAT_LINES = [
+    "Скверна в контейнере. Очистители на смене.",
+    "Угощение принято без драмы — материал для очистки.",
+    "Честный торт кормит историю базы, не стыд.",
+  ];
+  const MORNING_STREAK = [
+    (d, n) => `Доброе утро (${d}). Огонёк серии ${n} ещё тёплый.`,
+    (d, n) => `Утро (${d}). Серия ${n} — приятно, что вернулся.`,
+    (d, n) => `Рассвет (${d}). База помнит твои ${n} дня на посту.`,
+  ];
+  const MORNING_FRESH = [
+    (d) => `Доброе утро (${d}). Ядро ждёт завтрак, без давления.`,
+    (d) => `Утро (${d}). Когда будет удобно — первая поставка.`,
+    (d) => `Рассвет (${d}). Командир на месте — база дышит.`,
+  ];
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function delightLine(meal, gain) {
+    if ((gain && gain.corr > 0) || meal.treat) return pick(TREAT_LINES);
+    return meal.note || pick(DELIGHT_LINES);
+  }
+
+  function toastBody(gain) {
+    const bits = [
+      gain.energy && "ядро теплее",
+      gain.alloy && "сплав принят",
+      gain.logi && "склад пополнился",
+      gain.corr && "скверна ушла в очистку",
+    ].filter(Boolean);
+    if (bits.length) return bits.join(" · ");
+    return pick(DELIGHT_LINES);
+  }
+
   function todayKey() {
     const d = new Date();
     const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -332,7 +375,7 @@
     if (gain.corr > 0) state.contaminatedToday = true;
     state.energy = Math.max(0, state.energy - ENERGY_UPKEEP);
     state.logi = Math.max(0, state.logi - LOGI_UPKEEP);
-    state.log = meal.note;
+    state.log = delightLine(meal, gain);
     rememberMeal(meal);
     queueScrubTeach(meal, gain);
     save();
@@ -564,8 +607,8 @@
     if (!state.dayClosed) return;
     rollNextDay();
     state.log = state.streak > 0
-      ? `Доброе утро (${state.calendarDay}). Серия ${state.streak}.`
-      : `Доброе утро (${state.calendarDay}). Ядро ждёт завтрак.`;
+      ? pick(MORNING_STREAK)(state.calendarDay, state.streak)
+      : pick(MORNING_FRESH)(state.calendarDay);
     save();
   }
 
@@ -676,6 +719,8 @@
     rememberPostcard,
     isFavorite,
     toggleFavorite,
+    toastBody,
+    delightLine,
     fatBandLabel,
     get state() { return state; },
   };
