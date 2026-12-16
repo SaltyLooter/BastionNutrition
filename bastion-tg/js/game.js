@@ -192,6 +192,15 @@
     return Math.max(0, state.dayFat / DT.fat - 1) * 100;
   }
 
+  function nextAlloyGoal() {
+    const ups = availableUpgrades().filter((u) => !u.repeatable);
+    if (!ups.length) return null;
+    // Week-1 north: highlight HQ upgrade when available, else cheapest permanent
+    const hq = ups.find((u) => u.id === "hq2" || u.id === "hq3");
+    if (hq) return hq;
+    return ups.slice().sort((a, b) => a.cost - b.cost)[0];
+  }
+
   function availableUpgrades() {
     const out = [];
     if (state.hqLevel === 1) out.push({ id: "hq2", name: "Ядро → 2", desc: "+5% к добыче сплава", cost: COSTS.hq2 });
@@ -603,6 +612,7 @@
     nextDay,
     syncCalendar,
     availableUpgrades,
+    nextAlloyGoal,
     buyUpgrade,
     load,
     save,

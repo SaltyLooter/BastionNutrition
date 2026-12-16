@@ -222,6 +222,8 @@
         <p class="ob-legal">Лог КБЖУ кормит крепость. Честные цифры без стыда и рейтингов. По здоровью — к специалисту.</p>
         <p class="lead" style="margin-top:10px;margin-bottom:0">Норма дня: 2000 / Б120 / Ж70 / У220.</p>
       </div>
+      <p class="lead" style="margin-top:14px">Playtest: сброс локального сейва (онбординг начнётся заново).</p>
+      <button class="btn-quiet" id="btn-reset-save" type="button">Сбросить прогресс</button>
     </div>
     <div class="dock">
       <button class="btn-quiet" data-back="home" type="button">Назад</button>
@@ -286,6 +288,13 @@
         <p id="shop-alloy">Сплав: 0</p>
         <p id="shop-bonus" style="margin-top:6px">Бонус добычи: +0%</p>
         <p id="shop-owned" style="margin-top:6px">На базе: Ядро 1</p>
+        <div class="goal-meter" id="alloy-goal">
+          <div class="goal-meta">
+            <span id="alloy-goal-label">Следующая цель</span>
+            <span id="alloy-goal-nums">0 / 0</span>
+          </div>
+          <div class="dt-track"><div class="dt-fill alloy" id="alloy-goal-fill" style="width:0%"></div></div>
+        </div>
       </div>
       <h3 style="margin:14px 0 8px;font-size:15px">Доступно</h3>
       <div id="upgrade-list"></div>

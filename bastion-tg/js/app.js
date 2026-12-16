@@ -322,6 +322,21 @@
     $("#shop-owned").textContent = titles
       ? `На базе: ${owned.join(", ")} · ${titles}`
       : `На базе: ${owned.join(", ")}`;
+
+    const goal = G.nextAlloyGoal();
+    const goalEl = $("#alloy-goal");
+    if (goal) {
+      goalEl.classList.remove("hidden");
+      const have = Math.round(s.alloy);
+      const need = goal.cost;
+      const pct = Math.min(100, Math.round((have / need) * 100));
+      $("#alloy-goal-label").textContent = `К «${goal.name}» · белок → сплав`;
+      $("#alloy-goal-nums").textContent = have >= need ? "можно строить" : `${have} / ${need}`;
+      $("#alloy-goal-fill").style.width = `${pct}%`;
+    } else {
+      goalEl.classList.add("hidden");
+    }
+
     const ups = G.availableUpgrades();
     const emptyLead = s.hqLevel >= 3
       ? "Постоянные слоты заняты. Если есть скверна — доступна смена очистителей."
@@ -612,6 +627,16 @@
       sharePostcard(lastResolveCard || G.state.lastPostcard);
     });
     $("#btn-about").addEventListener("click", () => showScreen("about"));
+    $("#btn-reset-save").addEventListener("click", () => {
+      const ok = window.confirm("Сбросить локальный прогресс БАСТИОН? Онбординг начнётся снова.");
+      if (!ok) return;
+      G.reset();
+      awaitingFirstDelight = false;
+      lastResolveCard = null;
+      showToast("СБРОС", "Сейв очищен.");
+      haptic("warn");
+      startOnboarding();
+    });
     $("#btn-resolve").addEventListener("click", () => {
       const card = G.resolveDay();
       presentResolve(card);

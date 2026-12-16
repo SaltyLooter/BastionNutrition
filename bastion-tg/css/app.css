@@ -196,6 +196,17 @@ body.app {
 .dt-fill.corr { background: var(--rose); }
 .dt-row.over .dt-fill { opacity: 0.85; }
 
+.goal-meter { margin-top: 12px; }
+.goal-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.goal-meta span:first-child { font-weight: 600; color: var(--text); }
+.goal-meta span:last-child { color: var(--muted); }
+
 .stage {
   flex: 1;
   min-height: 0;
