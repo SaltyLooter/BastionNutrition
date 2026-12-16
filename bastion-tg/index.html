@@ -110,6 +110,7 @@
       <button class="btn-repeat hidden" id="btn-repeat" type="button">Повторить</button>
       <div class="btn-row">
         <button class="btn-quiet" id="btn-base" type="button">База</button>
+        <button class="btn-quiet" id="btn-diary" type="button">Дневник</button>
         <button class="btn-quiet" id="btn-resolve" type="button" disabled>Итог дня</button>
         <button class="btn-quiet" id="btn-about" type="button">О игре</button>
       </div>
@@ -161,6 +162,17 @@
       <h3 id="d7-week-title">Неделя на посту</h3>
       <p>Спасибо, что вернулся. Маленький праздник без экзамена — титул и чуть сплава на чай базе.</p>
       <button class="btn-main" id="d7-week-ok" type="button">ПРИНЯТЬ<small>+8 сплава · титул</small></button>
+      <button class="btn-quiet" id="d7-week-share" type="button">Открытка другу</button>
+    </div>
+  </div>
+
+  <!-- D6: soft social / fireteam invite -->
+  <div id="d6-social-nudge" class="nudge hidden" role="dialog" aria-labelledby="d6-social-title">
+    <div class="nudge-card">
+      <h3 id="d6-social-title">Огневая группа</h3>
+      <p>В Telegram можно позвать друга уютной открыткой — без рейтингов и без цифр еды. Пропуск всегда ок.</p>
+      <button class="btn-main" id="d6-social-invite" type="button">ПОЗВАТЬ<small>только fantasy-ссылка</small></button>
+      <button class="btn-quiet" id="d6-social-skip" type="button">Пропустить</button>
     </div>
   </div>
 
@@ -177,6 +189,23 @@
     </div>
     <div class="dock">
       <button class="btn-main" id="scrub-peek-ok" type="button">ПОНЯТНО<small>вернуться к базе</small></button>
+    </div>
+  </section>
+
+  <!-- DIARY -->
+  <section class="screen" data-screen="diary">
+    <div class="sheet">
+      <h2>Дневник поставок</h2>
+      <p class="lead">Простая история. Без стыда и без рейтингов — только что ушло на базу.</p>
+      <div class="card" id="diary-today">
+        <h3>Сегодня</h3>
+        <p id="diary-today-line">Пока пусто</p>
+      </div>
+      <h3 style="margin:14px 0 8px;font-size:15px">Недавние</h3>
+      <div id="diary-list"></div>
+    </div>
+    <div class="dock">
+      <button class="btn-quiet" data-back="home" type="button">Назад</button>
     </div>
   </section>
 
@@ -277,11 +306,13 @@
     </div>
     <div class="dock">
       <button class="btn-main" id="btn-next-day" type="button">ДАЛЬШЕ<small>новое утро</small></button>
+      <button class="btn-quiet" id="btn-share-postcard" type="button">Открытка другу</button>
       <button class="btn-quiet" id="btn-resolve-brief" type="button">Краткий итог · сразу утро</button>
     </div>
   </section>
 
   <script src="js/game.js"></script>
+  <script src="js/social.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

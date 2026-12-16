@@ -78,6 +78,7 @@
       pendingResolve: null,
       lastMeal: null,
       recentMeals: [],
+      diary: [],
       log: "Ядро ждёт первую поставку в тёплых руинах.",
       onboarding: {
         done: false,
@@ -93,8 +94,11 @@
         baseTeachDone: false,
         baseSkipped: false,
         weekCelebrateSeen: false,
+        socialTeachDone: false,
+        socialSkipped: false,
       },
       titles: [],
+      lastPostcard: null,
     };
   }
 
@@ -114,6 +118,8 @@
         baseTeachDone: false,
         baseSkipped: false,
         weekCelebrateSeen: false,
+        socialTeachDone: false,
+        socialSkipped: false,
       },
       data.onboarding || {}
     );
@@ -259,6 +265,13 @@
     const key = mealKey(snap);
     const rest = (state.recentMeals || []).filter((m) => mealKey(m) !== key);
     state.recentMeals = [snap, ...rest].slice(0, 3);
+    const entry = {
+      ...snap,
+      calendarDay: state.calendarDay,
+      day: state.day,
+      at: Date.now(),
+    };
+    state.diary = [entry, ...(state.diary || [])].slice(0, 40);
   }
 
   function acceptMeal(meal) {
@@ -338,11 +351,46 @@
   }
 
   function celebrateWeek() {
+    if (state.onboarding.weekCelebrateSeen) return false;
     state.onboarding.weekCelebrateSeen = true;
     if (!state.titles) state.titles = [];
     if (!state.titles.includes("Неделя на посту")) state.titles.push("Неделя на посту");
     state.alloy += 8;
     state.log = "Спасибо, что вернулся. Неделя на посту — маленький праздник без экзамена.";
+    save();
+    return true;
+  }
+
+  function shouldShowSocialTeach() {
+    const ob = state.onboarding || {};
+    return (
+      !!ob.done &&
+      !!ob.resolveIntroSeen &&
+      !!ob.baseTeachDone &&
+      !ob.socialTeachDone
+    );
+  }
+
+  function markSocialTeachSeen() {
+    state.onboarding.socialTeachDone = true;
+    save();
+  }
+
+  function skipSocialTeach() {
+    state.onboarding.socialTeachDone = true;
+    state.onboarding.socialSkipped = true;
+    save();
+  }
+
+  function rememberPostcard(card) {
+    if (!card) return;
+    state.lastPostcard = {
+      title: card.title,
+      lore: card.lore,
+      survived: !!card.survived,
+      streak: state.streak,
+      calendarDay: state.calendarDay,
+    };
     save();
   }
 
@@ -578,6 +626,10 @@
     skipBaseTeach,
     shouldShowWeekCelebrate,
     celebrateWeek,
+    shouldShowSocialTeach,
+    markSocialTeachSeen,
+    skipSocialTeach,
+    rememberPostcard,
     fatBandLabel,
     get state() { return state; },
   };

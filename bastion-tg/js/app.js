@@ -1,5 +1,6 @@
 (function () {
   const G = window.BastionGame;
+  const S = window.BastionSocial;
   const tg = window.Telegram?.WebApp;
 
   const custom = { kcal: 600, protein: 35, fat: 20, carb: 55 };
@@ -7,6 +8,7 @@
   let toastTimer = null;
   let awaitingFirstDelight = false;
   let resolveBrief = false;
+  let lastResolveCard = null;
 
   function $(sel) { return document.querySelector(sel); }
   function $all(sel) { return [...document.querySelectorAll(sel)]; }
@@ -138,10 +140,34 @@
     renderRepeat();
     renderRes();
     renderShop();
+    if (document.querySelector('.screen.active[data-screen="diary"]')) renderDiary();
     if (document.querySelector('.screen.active[data-screen="home"]')) {
       syncMainButtonHome();
       maybeShowHomeNudges();
     }
+  }
+
+  function renderDiary() {
+    const s = G.state;
+    const todayLine = s.mealsToday > 0
+      ? `${s.mealsToday} поставок · ${Math.round(s.dayKcal)} ккал · Б${Math.round(s.dayProtein)} · Ж${Math.round(s.dayFat)} · У${Math.round(s.dayCarb)}`
+      : "Пока пусто — первая поставка зажжёт строку.";
+    $("#diary-today-line").textContent = todayLine;
+    const list = s.diary || [];
+    if (!list.length) {
+      $("#diary-list").innerHTML = `<p class="lead">Записи появятся после поставок. Это дневник базы, не аудит.</p>`;
+      return;
+    }
+    $("#diary-list").innerHTML = list.map((e) => `
+      <div class="diary-row">
+        <div class="diary-top">
+          <strong>${e.name}</strong>
+          <span class="diary-day">${e.calendarDay || "—"}</span>
+        </div>
+        <div class="diary-macros">${G.macrosLine(e)}</div>
+        <div class="diary-note">${e.note || ""}</div>
+      </div>
+    `).join("");
   }
 
   function renderEmber() {
@@ -292,8 +318,29 @@
     });
   }
 
+  function sharePostcard(card) {
+    if (!S) return;
+    const text = S.postcardText(G.state, card || G.state.lastPostcard || lastResolveCard);
+    const mode = S.openShare(text);
+    if (mode === "tg") showToast("ОТКРЫТКА", "Выбери чат — без цифр еды.");
+    else if (mode === "clipboard") showToast("СКОПИРОВАНО", "Вставь другу в Telegram.");
+    else showToast("ОТКРЫТКА", text.split("\n")[0] || "БАСТИОН");
+    haptic("light");
+  }
+
+  function shareInvite() {
+    if (!S) return;
+    const mode = S.openShare(S.inviteText());
+    if (mode === "tg") showToast("ПРИГЛАШЕНИЕ", "Без рейтингов и без КБЖУ.");
+    else if (mode === "clipboard") showToast("СКОПИРОВАНО", "Ссылка на БАСТИОН.");
+    else showToast("ПРИГЛАШЕНИЕ", "Открой в Telegram, чтобы поделиться.");
+    haptic("light");
+  }
+
   function presentResolve(card, opts) {
     if (!card) return;
+    lastResolveCard = card;
+    G.rememberPostcard(card);
     resolveBrief = !!(opts && opts.brief);
     const firstResolve = !G.state.onboarding?.resolveIntroSeen;
     $("#resolve-lead").textContent = firstResolve
@@ -358,13 +405,18 @@
     $("#d7-week-nudge").classList.add("hidden");
   }
 
+  function hideSocialTeach() {
+    $("#d6-social-nudge").classList.add("hidden");
+  }
+
   function maybeShowHomeNudges() {
     hideD1Nudge();
     hideStreakTeach();
     hideScrubTeach();
     hideBaseTeach();
+    hideSocialTeach();
     hideWeekCelebrate();
-    // One at a time: D1 → D4 → D3 → D5 → D7
+    // One at a time: D1 → D4 → D3 → D5 → D6 → D7
     if (G.shouldShowD1Nudge()) {
       $("#d1-nudge").classList.remove("hidden");
       return;
@@ -379,6 +431,10 @@
     }
     if (G.shouldShowBaseTeach()) {
       $("#d5-base-nudge").classList.remove("hidden");
+      return;
+    }
+    if (G.shouldShowSocialTeach()) {
+      $("#d6-social-nudge").classList.remove("hidden");
       return;
     }
     if (G.shouldShowWeekCelebrate()) {
@@ -475,6 +531,12 @@
       hideBaseTeach();
       showScreen("base");
     });
+    $("#btn-diary").addEventListener("click", () => {
+      if (needsOnboarding()) return;
+      renderDiary();
+      showScreen("diary");
+      haptic("light");
+    });
     $("#d5-base-peek").addEventListener("click", () => {
       G.markBaseTeachSeen();
       hideBaseTeach();
@@ -495,6 +557,28 @@
       showToast("НЕДЕЛЯ", "Титул «Неделя на посту» · +8 сплава.");
       haptic("success");
       refresh();
+    });
+    $("#d7-week-share").addEventListener("click", () => {
+      G.celebrateWeek();
+      hideWeekCelebrate();
+      sharePostcard({ title: "Неделя на посту", lore: G.state.log });
+      refresh();
+    });
+    $("#d6-social-invite").addEventListener("click", () => {
+      G.markSocialTeachSeen();
+      hideSocialTeach();
+      shareInvite();
+      maybeShowHomeNudges();
+    });
+    $("#d6-social-skip").addEventListener("click", () => {
+      G.skipSocialTeach();
+      hideSocialTeach();
+      showToast("БОРТЖУРНАЛ", "Ок. Соло тоже крепость.");
+      haptic("light");
+      maybeShowHomeNudges();
+    });
+    $("#btn-share-postcard").addEventListener("click", () => {
+      sharePostcard(lastResolveCard || G.state.lastPostcard);
     });
     $("#btn-about").addEventListener("click", () => showScreen("about"));
     $("#btn-resolve").addEventListener("click", () => {
@@ -608,9 +692,21 @@
     });
   }
 
+  function noteIncomingInvite() {
+    if (!S) return;
+    const param = S.readStartParam();
+    if (!param) return;
+    // Phase A: acknowledge deep link only; Phase B will join fireteam via API.
+    if (/^ft_/i.test(param) || param === "fire" || /^pc_/i.test(param)) {
+      G.state.log = "Кто-то махнул открыткой из Telegram. Огневая группа — скоро; пока можно просто логировать.";
+      G.save();
+    }
+  }
+
   function boot() {
     initTelegram();
     G.load();
+    noteIncomingInvite();
     G.syncCalendar();
     renderMeals();
     wire();

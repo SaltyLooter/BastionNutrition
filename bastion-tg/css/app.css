@@ -116,6 +116,24 @@ body.app {
 }
 .row-ember .v.ok { color: var(--amber); }
 
+.diary-row {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.diary-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.diary-top strong { font-size: 15px; }
+.diary-day { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.diary-macros { margin-top: 4px; font-size: 13px; color: var(--amber); font-weight: 600; }
+.diary-note { margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+
 .res {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -267,7 +285,8 @@ body.app {
   font-size: 12px;
   color: var(--muted);
 }
-.btn-row { display: flex; gap: 8px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-row .btn-quiet { flex: 1 1 calc(50% - 8px); }
 .btn-repeat {
   width: 100%;
   margin-top: 8px;
