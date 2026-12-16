@@ -36,6 +36,7 @@ Workflow: `.github/workflows/deploy-pages.yml` публикует содержи
 - D1: soft nudge к Night Resolve после 2 логов; D2: повтор last/recent meal в 1 тап
 - D3: огонёк серии на home + teach; краткий Night Resolve
 - D4: treat/скверна → мягкий peek очистки (skip OK)
+- D5: база как игрушка (skip OK); D7: праздник недели (титул + сплав)
 - После HQ3: sinks сплава — грузовой отсек / дрон-ремонт / сад мха + смена очистителей (−скверна)
 - Absolute КБЖУ → ресурсы (DT 2000/120/70/220, AlloyYield 32)
 - Поставка → delight toast → база/апгрейды → Night Resolve (OQ-01 bands)

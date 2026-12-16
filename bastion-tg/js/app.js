@@ -261,7 +261,10 @@
     if (s.owned.cargo_bay) owned.push("Грузовой отсек");
     if (s.owned.repair_dock) owned.push("Дрон-ремонт");
     if (s.owned.moss_garden) owned.push("Сад мха");
-    $("#shop-owned").textContent = `На базе: ${owned.join(", ")}`;
+    const titles = (s.titles || []).join(", ");
+    $("#shop-owned").textContent = titles
+      ? `На базе: ${owned.join(", ")} · ${titles}`
+      : `На базе: ${owned.join(", ")}`;
     const ups = G.availableUpgrades();
     const emptyLead = s.hqLevel >= 3
       ? "Постоянные слоты заняты. Если есть скверна — доступна смена очистителей."
@@ -347,11 +350,21 @@
     $("#d4-scrub-nudge").classList.add("hidden");
   }
 
+  function hideBaseTeach() {
+    $("#d5-base-nudge").classList.add("hidden");
+  }
+
+  function hideWeekCelebrate() {
+    $("#d7-week-nudge").classList.add("hidden");
+  }
+
   function maybeShowHomeNudges() {
     hideD1Nudge();
     hideStreakTeach();
     hideScrubTeach();
-    // One nudge at a time: D1 → D4 scrub → D3 ember
+    hideBaseTeach();
+    hideWeekCelebrate();
+    // One at a time: D1 → D4 → D3 → D5 → D7
     if (G.shouldShowD1Nudge()) {
       $("#d1-nudge").classList.remove("hidden");
       return;
@@ -362,6 +375,14 @@
     }
     if (G.shouldShowStreakTeach()) {
       $("#d3-ember-nudge").classList.remove("hidden");
+      return;
+    }
+    if (G.shouldShowBaseTeach()) {
+      $("#d5-base-nudge").classList.remove("hidden");
+      return;
+    }
+    if (G.shouldShowWeekCelebrate()) {
+      $("#d7-week-nudge").classList.remove("hidden");
     }
   }
 
@@ -450,7 +471,30 @@
     });
     $("#btn-base").addEventListener("click", () => {
       if (needsOnboarding()) return;
+      if (!G.state.onboarding?.baseTeachDone) G.markBaseTeachSeen();
+      hideBaseTeach();
       showScreen("base");
+    });
+    $("#d5-base-peek").addEventListener("click", () => {
+      G.markBaseTeachSeen();
+      hideBaseTeach();
+      showScreen("base");
+      showToast("БАЗА", "Игрушка, не задание.");
+      haptic("light");
+    });
+    $("#d5-base-skip").addEventListener("click", () => {
+      G.skipBaseTeach();
+      hideBaseTeach();
+      showToast("БОРТЖУРНАЛ", "Ок. Лог важнее стройки.");
+      haptic("light");
+      maybeShowHomeNudges();
+    });
+    $("#d7-week-ok").addEventListener("click", () => {
+      G.celebrateWeek();
+      hideWeekCelebrate();
+      showToast("НЕДЕЛЯ", "Титул «Неделя на посту» · +8 сплава.");
+      haptic("success");
+      refresh();
     });
     $("#btn-about").addEventListener("click", () => showScreen("about"));
     $("#btn-resolve").addEventListener("click", () => {

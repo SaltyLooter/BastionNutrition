@@ -90,7 +90,11 @@
         pendingScrubTeach: false,
         scrubberSeen: false,
         scrubberSkipped: false,
+        baseTeachDone: false,
+        baseSkipped: false,
+        weekCelebrateSeen: false,
       },
+      titles: [],
     };
   }
 
@@ -107,6 +111,9 @@
         pendingScrubTeach: false,
         scrubberSeen: false,
         scrubberSkipped: false,
+        baseTeachDone: false,
+        baseSkipped: false,
+        weekCelebrateSeen: false,
       },
       data.onboarding || {}
     );
@@ -300,6 +307,42 @@
     state.onboarding.scrubTeachDone = true;
     state.onboarding.pendingScrubTeach = false;
     state.onboarding.scrubberSkipped = true;
+    save();
+  }
+
+  function shouldShowBaseTeach() {
+    const ob = state.onboarding || {};
+    return (
+      !!ob.done &&
+      !!ob.resolveIntroSeen &&
+      !ob.baseTeachDone &&
+      (state.day >= 2 || state.streak >= 1)
+    );
+  }
+
+  function markBaseTeachSeen() {
+    state.onboarding.baseTeachDone = true;
+    save();
+  }
+
+  function skipBaseTeach() {
+    state.onboarding.baseTeachDone = true;
+    state.onboarding.baseSkipped = true;
+    save();
+  }
+
+  function shouldShowWeekCelebrate() {
+    const ob = state.onboarding || {};
+    if (!ob.done || ob.weekCelebrateSeen) return false;
+    return state.day >= 7 || state.streak >= 5;
+  }
+
+  function celebrateWeek() {
+    state.onboarding.weekCelebrateSeen = true;
+    if (!state.titles) state.titles = [];
+    if (!state.titles.includes("Неделя на посту")) state.titles.push("Неделя на посту");
+    state.alloy += 8;
+    state.log = "Спасибо, что вернулся. Неделя на посту — маленький праздник без экзамена.";
     save();
   }
 
@@ -530,6 +573,11 @@
     shouldShowScrubTeach,
     markScrubTeachSeen,
     skipScrubTeach,
+    shouldShowBaseTeach,
+    markBaseTeachSeen,
+    skipBaseTeach,
+    shouldShowWeekCelebrate,
+    celebrateWeek,
     fatBandLabel,
     get state() { return state; },
   };
