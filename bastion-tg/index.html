@@ -135,6 +135,32 @@
     </div>
   </div>
 
+  <!-- D4: treat → scrubber teach -->
+  <div id="d4-scrub-nudge" class="nudge hidden" role="dialog" aria-labelledby="d4-scrub-title">
+    <div class="nudge-card">
+      <h3 id="d4-scrub-title">Скверна в контейнере</h3>
+      <p>Честный торт или жирнее нормы — это не стыд, а работа для очистителей. Можно глянуть крыло очистки или просто жить дальше.</p>
+      <button class="btn-main" id="d4-scrub-peek" type="button">ГЛЯНУТЬ ОЧИСТКУ<small>коротко, без мини-игры</small></button>
+      <button class="btn-quiet" id="d4-scrub-skip" type="button">Пропустить — тоже ок</button>
+    </div>
+  </div>
+
+  <!-- D4: scrubber peek (content, not mini-game) -->
+  <section class="screen" data-screen="scrub-peek">
+    <div class="sheet ob-sheet">
+      <h2>Крыло очистки</h2>
+      <p class="lead">Скверна — игровой материал. Угощение открывает этот уголок базы, а не красный баннер.</p>
+      <div class="card scrub-card">
+        <div class="scrub-glow" aria-hidden="true"></div>
+        <h3>Очистители на смене</h3>
+        <p class="ob-legal">Пакеты с приёмов уходят в контейнеры. Позже, когда ядро подрастёт, можно заказать смену за сплав — добровольно, без долга.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <button class="btn-main" id="scrub-peek-ok" type="button">ПОНЯТНО<small>вернуться к базе</small></button>
+    </div>
+  </section>
+
   <!-- ABOUT / DISCLAIMER (settings surface) -->
   <section class="screen" data-screen="about">
     <div class="sheet">

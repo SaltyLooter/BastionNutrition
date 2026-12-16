@@ -44,7 +44,7 @@
 
   function syncBackButton(screen) {
     if (!tg?.BackButton) return;
-    const hide = ["home", "resolve", "ob-disclaimer", "ob-norms", "ob-first", "ob-delight"].includes(screen);
+    const hide = ["home", "resolve", "ob-disclaimer", "ob-norms", "ob-first", "ob-delight", "scrub-peek"].includes(screen);
     if (hide) tg.BackButton.hide();
     else tg.BackButton.show();
   }
@@ -114,6 +114,7 @@
     $("#pin-fabricator")?.classList.toggle("hidden", !s.owned.fabricator);
     $("#pin-foundry")?.classList.toggle("hidden", !s.owned.foundry);
     $("#pin-garden")?.classList.toggle("hidden", !s.owned.moss_garden);
+    document.querySelector(".pin.scrubber")?.classList.toggle("pin-hot", !!s.contaminatedToday || (s.corr || 0) > 0);
     renderEmber();
 
     const canResolve = s.mealsToday > 0 && !s.dayClosed;
@@ -139,8 +140,7 @@
     renderShop();
     if (document.querySelector('.screen.active[data-screen="home"]')) {
       syncMainButtonHome();
-      maybeShowD1Nudge();
-      maybeShowStreakTeach();
+      maybeShowHomeNudges();
     }
   }
 
@@ -339,19 +339,30 @@
     $("#d1-nudge").classList.add("hidden");
   }
 
-  function maybeShowD1Nudge() {
-    if (G.shouldShowD1Nudge()) $("#d1-nudge").classList.remove("hidden");
-    else $("#d1-nudge").classList.add("hidden");
-  }
-
   function hideStreakTeach() {
     $("#d3-ember-nudge").classList.add("hidden");
   }
 
-  function maybeShowStreakTeach() {
-    const d1Open = !$("#d1-nudge").classList.contains("hidden");
-    if (!d1Open && G.shouldShowStreakTeach()) $("#d3-ember-nudge").classList.remove("hidden");
-    else $("#d3-ember-nudge").classList.add("hidden");
+  function hideScrubTeach() {
+    $("#d4-scrub-nudge").classList.add("hidden");
+  }
+
+  function maybeShowHomeNudges() {
+    hideD1Nudge();
+    hideStreakTeach();
+    hideScrubTeach();
+    // One nudge at a time: D1 → D4 scrub → D3 ember
+    if (G.shouldShowD1Nudge()) {
+      $("#d1-nudge").classList.remove("hidden");
+      return;
+    }
+    if (G.shouldShowScrubTeach()) {
+      $("#d4-scrub-nudge").classList.remove("hidden");
+      return;
+    }
+    if (G.shouldShowStreakTeach()) {
+      $("#d3-ember-nudge").classList.remove("hidden");
+    }
   }
 
   function showDelight(mealName) {
@@ -460,6 +471,25 @@
       G.markStreakEmberSeen();
       hideStreakTeach();
       showToast("ОГОНЁК", "Пусть горит сколько удобно.");
+      haptic("success");
+      maybeShowHomeNudges();
+    });
+    $("#d4-scrub-peek").addEventListener("click", () => {
+      hideScrubTeach();
+      G.markScrubTeachSeen();
+      showScreen("scrub-peek");
+      haptic("light");
+    });
+    $("#d4-scrub-skip").addEventListener("click", () => {
+      G.skipScrubTeach();
+      hideScrubTeach();
+      showToast("БОРТЖУРНАЛ", "Пропуск ок. Очистители никуда не торопят.");
+      haptic("light");
+      maybeShowHomeNudges();
+    });
+    $("#scrub-peek-ok").addEventListener("click", () => {
+      showToast("ОЧИСТКА", "Скверна в контейнере. Можно просто жить дальше.");
+      showScreen("home");
       haptic("success");
     });
     $("#streak-ember").addEventListener("click", () => {

@@ -193,6 +193,24 @@ body.app {
 .pin.warehouse .sprite { background-position: 0% 50%; }
 .pin.hq .sprite { background-position: 50% 50%; transform: scale(1.06); }
 .pin.scrubber .sprite { background-position: 100% 50%; }
+.pin.scrubber.pin-hot .sprite {
+  box-shadow: 0 0 0 2px rgba(196, 107, 138, 0.35), 0 8px 20px rgba(80, 60, 40, 0.12);
+}
+.pin.scrubber.pin-hot .label {
+  border-color: rgba(196, 107, 138, 0.45);
+  color: #8a4560;
+}
+.scrub-card { position: relative; overflow: hidden; }
+.scrub-glow {
+  position: absolute;
+  right: -20px;
+  top: -30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196, 107, 138, 0.28), transparent 70%);
+  pointer-events: none;
+}
 .pin.fabricator .sprite {
   background-image: none;
   background: linear-gradient(160deg, #efe4d4, #d4e4df);

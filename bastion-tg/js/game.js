@@ -86,6 +86,10 @@
         resolveIntroSeen: false,
         d1NudgeDismissed: false,
         streakEmberSeen: false,
+        scrubTeachDone: false,
+        pendingScrubTeach: false,
+        scrubberSeen: false,
+        scrubberSkipped: false,
       },
     };
   }
@@ -99,6 +103,10 @@
         resolveIntroSeen: false,
         d1NudgeDismissed: false,
         streakEmberSeen: false,
+        scrubTeachDone: false,
+        pendingScrubTeach: false,
+        scrubberSeen: false,
+        scrubberSkipped: false,
       },
       data.onboarding || {}
     );
@@ -263,8 +271,36 @@
     state.logi = Math.max(0, state.logi - LOGI_UPKEEP);
     state.log = meal.note;
     rememberMeal(meal);
+    queueScrubTeach(meal, gain);
     save();
     return gain;
+  }
+
+  function queueScrubTeach(meal, gain) {
+    const ob = state.onboarding;
+    if (!ob || ob.scrubTeachDone || ob.pendingScrubTeach) return;
+    if ((gain && gain.corr > 0) || meal.treat) {
+      ob.pendingScrubTeach = true;
+    }
+  }
+
+  function shouldShowScrubTeach() {
+    const ob = state.onboarding || {};
+    return !!ob.done && !!ob.pendingScrubTeach && !ob.scrubTeachDone;
+  }
+
+  function markScrubTeachSeen() {
+    state.onboarding.scrubTeachDone = true;
+    state.onboarding.pendingScrubTeach = false;
+    state.onboarding.scrubberSeen = true;
+    save();
+  }
+
+  function skipScrubTeach() {
+    state.onboarding.scrubTeachDone = true;
+    state.onboarding.pendingScrubTeach = false;
+    state.onboarding.scrubberSkipped = true;
+    save();
   }
 
   function markResolveIntroSeen() {
@@ -491,6 +527,9 @@
     markStreakEmberSeen,
     shouldShowStreakTeach,
     emberLevel,
+    shouldShowScrubTeach,
+    markScrubTeachSeen,
+    skipScrubTeach,
     fatBandLabel,
     get state() { return state; },
   };
