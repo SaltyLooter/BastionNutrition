@@ -32,10 +32,12 @@ Workflow: `.github/workflows/deploy-pages.yml` публикует содержи
 
 ## Что внутри
 
+- D0 onboarding: disclaimer → пресет DT → первая поставка → «Ядро зажглось»
 - Absolute КБЖУ → ресурсы (DT 2000/120/70/220, AlloyYield 32)
 - Поставка → delight toast → база/апгрейды → Night Resolve (OQ-01 bands)
 - Persist: `localStorage` (+ CloudStorage если доступен)
 - Календарный день local + авто-resolve на catch-up
 - `Telegram.WebApp`: `ready`, `expand`, header/bg color, MainButton, BackButton, HapticFeedback
+- «О игре» — повтор health/legal disclaimer (OQ-06)
 
 Godot-срез (`bastion-godot/`) остаётся архивом / песочницей; **живой клиент = эта папка**.

@@ -352,6 +352,90 @@ button {
   max-width: 28em;
 }
 
+.ob-sheet { padding-top: calc(18px + var(--safe-top)); }
+.ob-legal {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.meal-hero {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px rgba(201, 132, 58, 0.35), 0 10px 24px rgba(201, 132, 58, 0.12);
+  margin-bottom: 10px;
+}
+.meal-hero strong { color: var(--amber); }
+
+.delight {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  position: relative;
+  padding: 24px 18px calc(28px + var(--safe-bottom));
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 35%, rgba(240, 210, 154, 0.75), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 40%, rgba(61, 158, 150, 0.28), transparent 65%),
+    linear-gradient(180deg, #efe4d4 0%, var(--bg) 70%);
+}
+.delight h2 {
+  margin: 0 0 8px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--amber);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.delight p {
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.delight .btn-main { position: relative; z-index: 1; }
+.delight-glow {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 210, 154, 0.9) 0%, rgba(201, 132, 58, 0.25) 45%, transparent 70%);
+  animation: delight-breathe 2.4s ease-in-out infinite;
+}
+.delight-core {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff8e8, var(--amber-soft) 45%, var(--amber) 78%);
+  box-shadow:
+    0 0 0 6px rgba(201, 132, 58, 0.18),
+    0 0 28px rgba(240, 210, 154, 0.85);
+  animation: delight-pulse 1.6s ease-in-out infinite;
+}
+.screen.pulse .delight-glow { animation-duration: 1.4s; }
+@keyframes delight-breathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes delight-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
 .custom-grid {
   display: grid;
   grid-template-columns: 1fr auto;

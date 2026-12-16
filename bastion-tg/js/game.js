@@ -60,7 +60,54 @@
       badges: { audit_3: false, audit_7: false },
       pendingResolve: null,
       log: "Ядро ждёт первую поставку в тёплых руинах.",
+      onboarding: {
+        done: false,
+        disclaimerOk: false,
+        normsChosen: false,
+      },
     };
+  }
+
+  function migrateOnboarding(data) {
+    const ob = Object.assign(
+      { done: false, disclaimerOk: false, normsChosen: false },
+      data.onboarding || {}
+    );
+    // Existing saves from before D0: skip re-onboarding.
+    if (data.onboarding == null) {
+      const progressed =
+        (data.day || 1) > 1 ||
+        (data.mealsToday || 0) > 0 ||
+        (data.alloy || 0) > 0 ||
+        (data.streak || 0) > 0 ||
+        data.dayClosed === true ||
+        (data.hqLevel || 1) > 1;
+      if (progressed) {
+        ob.done = true;
+        ob.disclaimerOk = true;
+        ob.normsChosen = true;
+      }
+    }
+    return ob;
+  }
+
+  function completeOnboarding() {
+    state.onboarding.done = true;
+    state.onboarding.disclaimerOk = true;
+    state.onboarding.normsChosen = true;
+    save();
+  }
+
+  function acceptDisclaimer() {
+    state.onboarding.disclaimerOk = true;
+    save();
+  }
+
+  function chooseNorms(mode) {
+    // Locked absolute DT stays; mode is UX acknowledgement only.
+    state.onboarding.normsChosen = true;
+    state.onboarding.normsMode = mode === "later" ? "later" : "preset";
+    save();
   }
 
   let state = freshState();
@@ -265,7 +312,8 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       const data = JSON.parse(raw);
-      state = Object.assign(freshState(), data);
+      const base = freshState();
+      state = Object.assign(base, data, { onboarding: migrateOnboarding(data) });
       return true;
     } catch (_) {
       return false;
@@ -304,6 +352,9 @@
     reset,
     snapshot,
     consumePendingResolve,
+    completeOnboarding,
+    acceptDisclaimer,
+    chooseNorms,
     fatBandLabel,
     get state() { return state; },
   };

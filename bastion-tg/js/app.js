@@ -5,9 +5,14 @@
   const custom = { kcal: 600, protein: 35, fat: 20, carb: 55 };
   let pendingMeal = null;
   let toastTimer = null;
+  let awaitingFirstDelight = false;
 
   function $(sel) { return document.querySelector(sel); }
   function $all(sel) { return [...document.querySelectorAll(sel)]; }
+
+  function needsOnboarding() {
+    return !G.state.onboarding?.done;
+  }
 
   function initTelegram() {
     if (!tg) return;
@@ -23,6 +28,14 @@
     });
     tg.BackButton?.onClick(() => {
       const active = document.querySelector(".screen.active")?.dataset.screen;
+      if (active === "ob-disclaimer" || active === "ob-norms" || active === "ob-first" || active === "ob-delight") {
+        return;
+      }
+      const backEl = document.querySelector(`.screen.active[data-screen="${active}"] [data-back]`);
+      if (backEl?.dataset.back) {
+        showScreen(backEl.dataset.back);
+        return;
+      }
       if (active && active !== "home" && active !== "resolve") showScreen("home");
       else tg.close?.();
     });
@@ -30,7 +43,8 @@
 
   function syncBackButton(screen) {
     if (!tg?.BackButton) return;
-    if (screen === "home" || screen === "resolve") tg.BackButton.hide();
+    const hide = ["home", "resolve", "ob-disclaimer", "ob-norms", "ob-first", "ob-delight"].includes(screen);
+    if (hide) tg.BackButton.hide();
     else tg.BackButton.show();
   }
 
@@ -62,7 +76,7 @@
   function syncMainButtonHome() {
     if (!tg?.MainButton) return;
     const s = G.state;
-    if (s.dayClosed) {
+    if (s.dayClosed || needsOnboarding()) {
       tg.MainButton.hide();
       return;
     }
@@ -99,6 +113,8 @@
       : `Сегодня (${s.calendarDay}) поставок: ${s.mealsToday} · потом «Итог дня»`;
     $("#btn-resolve").disabled = !(s.mealsToday > 0 && !s.dayClosed);
     $("#btn-supply").disabled = !!s.dayClosed;
+    const baseBtn = $("#btn-base");
+    if (baseBtn) baseBtn.disabled = needsOnboarding();
     renderRes();
     renderShop();
     if (document.querySelector('.screen.active[data-screen="home"]')) syncMainButtonHome();
@@ -126,13 +142,15 @@
     });
   }
 
-  function openConfirm(meal) {
+  function openConfirm(meal, backTo) {
     pendingMeal = { ...meal };
     const gain = G.convertMeal(pendingMeal);
     $("#confirm-name").textContent = pendingMeal.name;
     $("#confirm-lead").textContent = `${pendingMeal.blurb}\n${G.macrosLine(pendingMeal)}`;
     $("#confirm-note").textContent = pendingMeal.note;
     $("#confirm-chips").innerHTML = chipsHtml(gain);
+    const back = $('[data-screen="confirm"] [data-back]');
+    if (back) back.dataset.back = backTo || "log";
     showScreen("confirm");
     haptic("light");
   }
@@ -221,21 +239,88 @@
     haptic(card.survived ? "success" : "warn");
   }
 
+  function showDelight(mealName) {
+    const fromBreakfast = /завтрак/i.test(mealName || "");
+    $("#delight-title").textContent = fromBreakfast ? "Ядро зажглось от завтрака" : "Ядро зажглось";
+    $("#delight-body").textContent = fromBreakfast
+      ? "Первая поставка согрела щит. Дальше — столько логов, сколько удобно."
+      : "Поставка принята. Щит теплее — можно жить в дневнике дальше.";
+    const delight = document.querySelector('[data-screen="ob-delight"]');
+    delight?.classList.remove("pulse");
+    void delight?.offsetWidth;
+    delight?.classList.add("pulse");
+    showScreen("ob-delight");
+    haptic("success");
+  }
+
+  function enterApp() {
+    $("#boot").classList.add("hidden");
+    G.syncCalendar();
+    const pending = G.consumePendingResolve();
+    if (pending) presentResolve(pending);
+    else showScreen("home");
+    haptic("success");
+  }
+
+  function startOnboarding() {
+    $("#boot").classList.add("hidden");
+    awaitingFirstDelight = true;
+    const ob = G.state.onboarding;
+    if (!ob.disclaimerOk) showScreen("ob-disclaimer");
+    else if (!ob.normsChosen) showScreen("ob-norms");
+    else showScreen("ob-first");
+  }
+
+  function finishOnboardingToHome() {
+    awaitingFirstDelight = false;
+    G.completeOnboarding();
+    showScreen("home");
+    showToast("ПОСТАВКА", "Дневник открыт. Когда удобно — ещё одна.");
+    haptic("success");
+  }
+
   function wire() {
-    $("#boot-start").addEventListener("click", () => {
-      $("#boot").classList.add("hidden");
-      G.syncCalendar();
-      const pending = G.consumePendingResolve();
-      if (pending) presentResolve(pending);
-      else showScreen("home");
-      haptic("success");
+    $("#boot-start").addEventListener("click", () => enterApp());
+
+    $("#ob-disclaimer-ok").addEventListener("click", () => {
+      G.acceptDisclaimer();
+      showScreen("ob-norms");
+      haptic("light");
     });
+
+    $("#ob-norms-preset").addEventListener("click", () => {
+      G.chooseNorms("preset");
+      showScreen("ob-first");
+      haptic("light");
+    });
+    $("#ob-norms-later").addEventListener("click", () => {
+      G.chooseNorms("later");
+      showScreen("ob-first");
+      haptic("light");
+    });
+
+    $("#ob-meal-breakfast").addEventListener("click", () => {
+      openConfirm(G.MEALS[0], "ob-first");
+    });
+    $("#ob-meal-other").addEventListener("click", () => {
+      const back = $('[data-screen="log"] [data-back]');
+      if (back) back.dataset.back = "ob-first";
+      showScreen("log");
+      haptic("light");
+    });
+    $("#ob-delight-go").addEventListener("click", () => finishOnboardingToHome());
 
     $("#btn-supply").addEventListener("click", () => {
       if (G.state.dayClosed) return;
+      const back = $('[data-screen="log"] [data-back]');
+      if (back) back.dataset.back = "home";
       showScreen("log");
     });
-    $("#btn-base").addEventListener("click", () => showScreen("base"));
+    $("#btn-base").addEventListener("click", () => {
+      if (needsOnboarding()) return;
+      showScreen("base");
+    });
+    $("#btn-about").addEventListener("click", () => showScreen("about"));
     $("#btn-resolve").addEventListener("click", () => {
       const card = G.resolveDay();
       presentResolve(card);
@@ -263,8 +348,13 @@
     });
     $("#btn-accept").addEventListener("click", () => {
       if (!pendingMeal) return;
+      const mealName = pendingMeal.name;
       const gain = G.acceptMeal(pendingMeal);
       pendingMeal = null;
+      if (awaitingFirstDelight || needsOnboarding()) {
+        showDelight(mealName);
+        return;
+      }
       showToast("ПОСТАВКА ПРИНЯТА", [
         gain.energy && "ядро вспыхнуло",
         gain.alloy && "сплав принят",
@@ -281,6 +371,7 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
+        if (needsOnboarding()) return;
         const had = G.syncCalendar();
         if (had) {
           const card = G.consumePendingResolve();
@@ -298,6 +389,13 @@
     renderMeals();
     wire();
     refresh();
+
+    if (needsOnboarding()) {
+      startOnboarding();
+      return;
+    }
+
+    $("#boot").classList.remove("hidden");
   }
 
   boot();

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body class="app">
-  <div id="boot" class="boot">
+  <div id="boot" class="boot hidden">
     <h1>БАСТИОН</h1>
     <p>Каждый приём пищи — ход снабжения крепости в тёплых руинах. Честный лог сильнее стыда.</p>
     <button class="btn-main" id="boot-start" type="button">ВОЙТИ В БАСТИОН<small>открыть дневник поставок</small></button>
@@ -21,6 +21,64 @@
     <div class="t" id="toast-title">ПОСТАВКА</div>
     <div class="b" id="toast-body">Принята</div>
   </div>
+
+  <!-- D0: DISCLAIMER -->
+  <section class="screen" data-screen="ob-disclaimer">
+    <div class="sheet ob-sheet">
+      <h2>Перед входом</h2>
+      <p class="lead">БАСТИОН — игра-привычка и фантазия базы. Это не медицинский совет, не диета и не контроль веса.</p>
+      <div class="card">
+        <p class="ob-legal">Лог КБЖУ кормит крепость в руинах. Цифры — твои, без стыда и соревнований. При вопросах о здоровье обратись к специалисту.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <button class="btn-main" id="ob-disclaimer-ok" type="button">ПОНЯТНО<small>это игра, не клиника</small></button>
+    </div>
+  </section>
+
+  <!-- D0: NORMS -->
+  <section class="screen" data-screen="ob-norms">
+    <div class="sheet ob-sheet">
+      <h2>Норма дня</h2>
+      <p class="lead">Стартовый пресет — абсолютные макросы. Можно оставить и играть сразу.</p>
+      <div class="card">
+        <h3>2000 ккал</h3>
+        <p>Б120 · Ж70 · У220</p>
+        <p class="lead" style="margin-top:8px;margin-bottom:0">Белок → сплав · жир → скверна · углеводы → логистика.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <button class="btn-main" id="ob-norms-preset" type="button">ВЗЯТЬ ПРЕСЕТ<small>и к первой поставке</small></button>
+      <button class="btn-quiet" id="ob-norms-later" type="button">Настрою потом</button>
+    </div>
+  </section>
+
+  <!-- D0: FIRST MEAL -->
+  <section class="screen" data-screen="ob-first">
+    <div class="sheet ob-sheet">
+      <h2>Первая поставка</h2>
+      <p class="lead">Один лог — и ядро зажжётся. Меньше минуты, без стройки и лора.</p>
+      <button class="meal-btn meal-hero" id="ob-meal-breakfast" type="button">
+        <strong>Завтрак</strong>
+        <span>Овсянка, яйца, кофе · 450 ккал · Б28 · Ж14 · У48</span>
+      </button>
+      <button class="meal-btn" id="ob-meal-other" type="button">
+        <strong>Другой приём</strong>
+        <span>Обед, перекус, угощение или свои цифры</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- D0: DELIGHT -->
+  <section class="screen" data-screen="ob-delight">
+    <div class="delight">
+      <div class="delight-glow" aria-hidden="true"></div>
+      <div class="delight-core" aria-hidden="true"></div>
+      <h2 id="delight-title">Ядро зажглось</h2>
+      <p id="delight-body">От первой поставки щит стал теплее.</p>
+      <button class="btn-main" id="ob-delight-go" type="button">К БАСТИОНУ<small>дневник поставок открыт</small></button>
+    </div>
+  </section>
 
   <!-- HOME -->
   <section class="screen active" data-screen="home">
@@ -45,7 +103,23 @@
       <div class="btn-row">
         <button class="btn-quiet" id="btn-base" type="button">База</button>
         <button class="btn-quiet" id="btn-resolve" type="button" disabled>Итог дня</button>
+        <button class="btn-quiet" id="btn-about" type="button">О игре</button>
       </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / DISCLAIMER (settings surface) -->
+  <section class="screen" data-screen="about">
+    <div class="sheet">
+      <h2>О игре</h2>
+      <p class="lead">БАСТИОН — habit + fantasy. Не медсовет, не диета, не контроль веса.</p>
+      <div class="card">
+        <p class="ob-legal">Лог КБЖУ кормит крепость. Честные цифры без стыда и рейтингов. По здоровью — к специалисту.</p>
+        <p class="lead" style="margin-top:10px;margin-bottom:0">Норма дня: 2000 / Б120 / Ж70 / У220.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <button class="btn-quiet" data-back="home" type="button">Назад</button>
     </div>
   </section>
 
