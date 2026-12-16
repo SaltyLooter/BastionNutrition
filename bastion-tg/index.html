@@ -100,6 +100,7 @@
     <div class="dock">
       <div class="hint" id="meals-hint">Сегодня поставок: 0</div>
       <button class="btn-main" id="btn-supply" type="button">ПОСТАВКА<small>занести приём пищи</small></button>
+      <button class="btn-repeat hidden" id="btn-repeat" type="button">Повторить</button>
       <div class="btn-row">
         <button class="btn-quiet" id="btn-base" type="button">База</button>
         <button class="btn-quiet" id="btn-resolve" type="button" disabled>Итог дня</button>
@@ -107,6 +108,16 @@
       </div>
     </div>
   </section>
+
+  <!-- D1: soft Night Resolve nudge -->
+  <div id="d1-nudge" class="nudge hidden" role="dialog" aria-labelledby="d1-nudge-title">
+    <div class="nudge-card">
+      <h3 id="d1-nudge-title">Вечерняя открытка</h3>
+      <p>Две поставки — день уже можно закрыть. Это уютный итог, не проверка и не стыд.</p>
+      <button class="btn-main" id="d1-nudge-go" type="button">ОТКРЫТЬ ИТОГ<small>Night Resolve</small></button>
+      <button class="btn-quiet" id="d1-nudge-later" type="button">Позже</button>
+    </div>
+  </div>
 
   <!-- ABOUT / DISCLAIMER (settings surface) -->
   <section class="screen" data-screen="about">
@@ -128,6 +139,7 @@
     <div class="sheet">
       <h2>Поставка</h2>
       <p class="lead">Фактические ккал и граммы. Норма дня: 2000 / Б120 / Ж70 / У220.</p>
+      <div id="recent-meals" class="recent-meals"></div>
       <div id="meal-list"></div>
       <button class="meal-btn" id="btn-custom" type="button">
         <strong>Свой приём</strong>
@@ -193,7 +205,7 @@
   <section class="screen" data-screen="resolve">
     <div class="sheet">
       <h2>Итог дня</h2>
-      <p class="lead">Вечерняя открытка — не проверка и не стыд.</p>
+      <p class="lead" id="resolve-lead">Вечерняя открытка — не проверка и не стыд.</p>
       <div class="card">
         <h3 id="resolve-title">День снабжения</h3>
         <div class="band safe" id="resolve-band">Чисто</div>

@@ -178,6 +178,77 @@ body.app {
   color: var(--muted);
 }
 .btn-row { display: flex; gap: 8px; }
+.btn-repeat {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 248, 240, 0.95);
+  border: 1px solid var(--amber);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  line-height: 1.25;
+}
+.btn-repeat small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.btn-repeat.hidden,
+.hidden { display: none !important; }
+.btn-quiet.pulse-soft {
+  box-shadow: 0 0 0 2px rgba(201, 132, 58, 0.35);
+  animation: soft-glow 1.8s ease-in-out infinite;
+}
+@keyframes soft-glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(201, 132, 58, 0.25); }
+  50% { box-shadow: 0 0 0 3px rgba(201, 132, 58, 0.5); }
+}
+
+.nudge {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px 14px calc(18px + var(--safe-bottom));
+  background: rgba(47, 42, 38, 0.28);
+  backdrop-filter: blur(4px);
+}
+.nudge-card {
+  width: min(420px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 16px 14px;
+  box-shadow: 0 16px 40px rgba(80, 60, 40, 0.18);
+}
+.nudge-card h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--amber);
+}
+.nudge-card p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.nudge-card .btn-quiet { width: 100%; margin-top: 8px; }
+
+.recent-meals { margin-bottom: 10px; }
+.recent-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
 
 button {
   font-family: inherit;

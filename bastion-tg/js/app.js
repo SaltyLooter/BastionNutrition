@@ -85,6 +85,7 @@
     tg.MainButton.textColor = "#2a1a0c";
     tg.MainButton.show();
     tg.MainButton.onClick(() => {
+      renderMeals();
       showScreen("log");
       haptic("light");
     });
@@ -108,16 +109,42 @@
     $("#hq-label").textContent = `Ядро ${s.hqLevel}`;
     $("#log-card").textContent = `Бортжурнал: ${s.log}`;
     $("#log-card").classList.toggle("hot", false);
-    $("#meals-hint").textContent = s.dayClosed
-      ? "День закрыт · «Дальше» в итоге или ждать 00:00"
-      : `Сегодня (${s.calendarDay}) поставок: ${s.mealsToday} · потом «Итог дня»`;
-    $("#btn-resolve").disabled = !(s.mealsToday > 0 && !s.dayClosed);
+
+    const canResolve = s.mealsToday > 0 && !s.dayClosed;
+    const readyPostcard = s.mealsToday >= 2 && !s.dayClosed;
+    if (s.dayClosed) {
+      $("#meals-hint").textContent = "День закрыт · «Дальше» в итоге или ждать 00:00";
+    } else if (readyPostcard) {
+      $("#meals-hint").textContent = `Поставок: ${s.mealsToday} · открытка дня готова`;
+    } else if (!s.onboarding?.resolveIntroSeen) {
+      $("#meals-hint").textContent = `Сегодня поставок: ${s.mealsToday} · ещё лог — и можно открытку`;
+    } else {
+      $("#meals-hint").textContent = `Сегодня (${s.calendarDay}) поставок: ${s.mealsToday} · потом «Итог дня»`;
+    }
+
+    const resolveBtn = $("#btn-resolve");
+    resolveBtn.disabled = !canResolve;
+    resolveBtn.classList.toggle("pulse-soft", readyPostcard && !s.onboarding?.resolveIntroSeen);
     $("#btn-supply").disabled = !!s.dayClosed;
     const baseBtn = $("#btn-base");
     if (baseBtn) baseBtn.disabled = needsOnboarding();
+    renderRepeat();
     renderRes();
     renderShop();
-    if (document.querySelector('.screen.active[data-screen="home"]')) syncMainButtonHome();
+    if (document.querySelector('.screen.active[data-screen="home"]')) {
+      syncMainButtonHome();
+      maybeShowD1Nudge();
+    }
+  }
+
+  function renderRepeat() {
+    const btn = $("#btn-repeat");
+    const meal = G.state.lastMeal;
+    const show = meal && !G.state.dayClosed && !needsOnboarding();
+    btn.classList.toggle("hidden", !show);
+    if (show) {
+      btn.innerHTML = `Ещё раз · ${meal.name}<small>${G.macrosLine(meal)}</small>`;
+    }
   }
 
   function chipsHtml(gain) {
@@ -131,6 +158,24 @@
   }
 
   function renderMeals() {
+    const recent = G.state.recentMeals || [];
+    const recentEl = $("#recent-meals");
+    if (recent.length && !G.state.dayClosed) {
+      recentEl.innerHTML = `<p class="recent-label">Быстрый повтор</p>` + recent.map((m, i) => `
+        <button class="meal-btn meal-hero" type="button" data-recent="${i}">
+          <strong>Ещё раз · ${m.name}</strong>
+          <span>${G.macrosLine(m)}</span>
+        </button>
+      `).join("");
+      $all("[data-recent]").forEach((btn) => {
+        btn.addEventListener("click", () => openConfirm(recent[Number(btn.dataset.recent)]));
+      });
+      recentEl.classList.remove("hidden");
+    } else {
+      recentEl.innerHTML = "";
+      recentEl.classList.add("hidden");
+    }
+
     $("#meal-list").innerHTML = G.MEALS.map((m, i) => `
       <button class="meal-btn" type="button" data-meal="${i}">
         <strong>${m.name}</strong>
@@ -216,6 +261,10 @@
 
   function presentResolve(card) {
     if (!card) return;
+    const firstResolve = !G.state.onboarding?.resolveIntroSeen;
+    $("#resolve-lead").textContent = firstResolve
+      ? "Первая вечерняя открытка: коротко, тепло, без стыда."
+      : "Вечерняя открытка — не проверка и не стыд.";
     $("#resolve-title").textContent = card.auto ? `Ночь закрыла день · ${card.title}` : card.title;
     const band = $("#resolve-band");
     band.textContent = card.corruptionIn > 0
@@ -234,9 +283,23 @@
     $("#resolve-rows").innerHTML = rows.map(([k, v, warn]) => `
       <div class="row"><div class="k">${k}</div><div class="v ${warn ? "warn" : "ok"}">${v}</div></div>
     `).join("");
-    $("#resolve-lore").textContent = card.lore;
+    $("#resolve-lore").textContent = firstResolve
+      ? `${card.lore} Завтра можно снова просто логировать — стройка не обязательна.`
+      : card.lore;
+    G.markResolveIntroSeen();
+    hideD1Nudge();
     showScreen("resolve");
     haptic(card.survived ? "success" : "warn");
+  }
+
+  function hideD1Nudge() {
+    $("#d1-nudge").classList.add("hidden");
+  }
+
+  function maybeShowD1Nudge() {
+    const el = $("#d1-nudge");
+    if (G.shouldShowD1Nudge()) el.classList.remove("hidden");
+    else el.classList.add("hidden");
   }
 
   function showDelight(mealName) {
@@ -314,7 +377,13 @@
       if (G.state.dayClosed) return;
       const back = $('[data-screen="log"] [data-back]');
       if (back) back.dataset.back = "home";
+      renderMeals();
       showScreen("log");
+    });
+    $("#btn-repeat").addEventListener("click", () => {
+      if (!G.state.lastMeal || G.state.dayClosed) return;
+      openConfirm({ ...G.state.lastMeal }, "home");
+      haptic("light");
     });
     $("#btn-base").addEventListener("click", () => {
       if (needsOnboarding()) return;
@@ -324,6 +393,16 @@
     $("#btn-resolve").addEventListener("click", () => {
       const card = G.resolveDay();
       presentResolve(card);
+    });
+    $("#d1-nudge-go").addEventListener("click", () => {
+      hideD1Nudge();
+      const card = G.resolveDay();
+      presentResolve(card);
+    });
+    $("#d1-nudge-later").addEventListener("click", () => {
+      G.dismissD1Nudge();
+      hideD1Nudge();
+      haptic("light");
     });
     $("#btn-next-day").addEventListener("click", () => {
       G.nextDay();
@@ -362,6 +441,7 @@
         gain.corr && "скверна ушла в очистку",
       ].filter(Boolean).join(" · ") || "База отозвалась.");
       haptic("success");
+      renderMeals();
       showScreen("home");
     });
 

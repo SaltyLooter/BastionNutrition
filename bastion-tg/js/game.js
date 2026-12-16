@@ -59,18 +59,28 @@
       owned: { fabricator: false, foundry: false },
       badges: { audit_3: false, audit_7: false },
       pendingResolve: null,
+      lastMeal: null,
+      recentMeals: [],
       log: "Ядро ждёт первую поставку в тёплых руинах.",
       onboarding: {
         done: false,
         disclaimerOk: false,
         normsChosen: false,
+        resolveIntroSeen: false,
+        d1NudgeDismissed: false,
       },
     };
   }
 
   function migrateOnboarding(data) {
     const ob = Object.assign(
-      { done: false, disclaimerOk: false, normsChosen: false },
+      {
+        done: false,
+        disclaimerOk: false,
+        normsChosen: false,
+        resolveIntroSeen: false,
+        d1NudgeDismissed: false,
+      },
       data.onboarding || {}
     );
     // Existing saves from before D0: skip re-onboarding.
@@ -162,6 +172,28 @@
     return true;
   }
 
+  function mealKey(meal) {
+    return [meal.name, meal.kcal, meal.protein, meal.fat, meal.carb].join("|");
+  }
+
+  function rememberMeal(meal) {
+    const snap = {
+      name: meal.name,
+      blurb: meal.blurb || "",
+      kcal: meal.kcal,
+      protein: meal.protein,
+      fat: meal.fat,
+      carb: meal.carb,
+      note: meal.note || "Поставка принята.",
+      tag: meal.tag || "повтор",
+      treat: !!meal.treat,
+    };
+    state.lastMeal = snap;
+    const key = mealKey(snap);
+    const rest = (state.recentMeals || []).filter((m) => mealKey(m) !== key);
+    state.recentMeals = [snap, ...rest].slice(0, 3);
+  }
+
   function acceptMeal(meal) {
     if (state.dayClosed) return null;
     const gain = convertMeal(meal);
@@ -178,8 +210,31 @@
     state.energy = Math.max(0, state.energy - ENERGY_UPKEEP);
     state.logi = Math.max(0, state.logi - LOGI_UPKEEP);
     state.log = meal.note;
+    rememberMeal(meal);
     save();
     return gain;
+  }
+
+  function markResolveIntroSeen() {
+    state.onboarding.resolveIntroSeen = true;
+    state.onboarding.d1NudgeDismissed = true;
+    save();
+  }
+
+  function dismissD1Nudge() {
+    state.onboarding.d1NudgeDismissed = true;
+    save();
+  }
+
+  function shouldShowD1Nudge() {
+    const ob = state.onboarding || {};
+    return (
+      !!ob.done &&
+      !ob.resolveIntroSeen &&
+      !ob.d1NudgeDismissed &&
+      !state.dayClosed &&
+      state.mealsToday >= 2
+    );
   }
 
   function unlockBadges() {
@@ -355,6 +410,9 @@
     completeOnboarding,
     acceptDisclaimer,
     chooseNorms,
+    markResolveIntroSeen,
+    dismissD1Nudge,
+    shouldShowD1Nudge,
     fatBandLabel,
     get state() { return state; },
   };
