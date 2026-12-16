@@ -13,12 +13,22 @@ cd bastion-tg
 python3 -m http.server 8080
 ```
 
-## Подключить к боту
+## GitHub Pages
 
-1. Залей `bastion-tg/` на HTTPS (Cloudflare Pages / GitHub Pages / любой static host).
-2. `@BotFather` → `/mybots` → Bot Settings → **Configure Mini App** → Enable → URL.
-3. Опционально: Menu Button → Web App URL на тот же адрес.
-4. В BotFather можно задать цвета loading screen под светлую тему (`#f3ebe0` / `#c9843a`).
+Workflow: `.github/workflows/deploy-pages.yml` публикует содержимое `bastion-tg/` на Pages.
+
+Ожидаемый URL (project site):
+
+`https://saltylooter.github.io/FatBuild/`
+
+**Важно:** на GitHub Free Pages для **private** репо недоступны — репо нужно сделать public (или Pro / Cloudflare).
+
+После первого успешного deploy:
+
+1. Repo → **Settings → Pages** → Source: **GitHub Actions**
+2. `@BotFather` → Bot Settings → **Configure Mini App** → этот URL
+3. Опционально Menu Button → тот же URL
+4. Loading colors: `#f3ebe0` / `#c9843a`
 
 ## Что внутри
 
