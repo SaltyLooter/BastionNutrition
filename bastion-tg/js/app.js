@@ -207,6 +207,29 @@
       }
     }
 
+    const shareBtn = $("#btn-home-share");
+    if (shareBtn) {
+      const canShare = !needsOnboarding() && !!(s.lastPostcard || lastResolveCard);
+      shareBtn.classList.toggle("hidden", !canShare);
+    }
+
+    const titles = s.titles || [];
+    const titleChip = $("#home-titles");
+    if (titleChip) {
+      if (titles.length && !needsOnboarding()) {
+        titleChip.classList.remove("hidden");
+        titleChip.textContent = `Титул: ${titles[titles.length - 1]}`;
+      } else {
+        titleChip.classList.add("hidden");
+      }
+    }
+    const aboutTitles = $("#about-titles");
+    if (aboutTitles) {
+      aboutTitles.textContent = titles.length
+        ? `Титулы: ${titles.join(" · ")}`
+        : "Титулы: пока нет — появятся от недели на посту и дальше.";
+    }
+
     const resolveBtn = $("#btn-resolve");
     resolveBtn.disabled = !canResolve;
     resolveBtn.classList.toggle("pulse-soft", readyPostcard && !s.onboarding?.resolveIntroSeen);
@@ -235,7 +258,9 @@
       $("#diary-list").innerHTML = `<p class="lead">Записи появятся после поставок. Это дневник базы, не аудит.</p>`;
       return;
     }
-    $("#diary-list").innerHTML = list.map((e) => `
+    $("#diary-list").innerHTML = list.map((e, i) => {
+      const on = G.isFavorite(e);
+      return `
       <div class="diary-row">
         <div class="diary-top">
           <strong>${e.name}</strong>
@@ -243,8 +268,20 @@
         </div>
         <div class="diary-macros">${G.macrosLine(e)}</div>
         <div class="diary-note">${e.note || ""}</div>
-      </div>
-    `).join("");
+        <button class="diary-fav" type="button" data-diary-fav="${i}">${on ? "★ В избранном" : "☆ В избранное"}</button>
+      </div>`;
+    }).join("");
+    $all("[data-diary-fav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const entry = list[Number(btn.dataset.diaryFav)];
+        if (!entry) return;
+        const on = G.toggleFavorite(entry);
+        showToast(on ? "ИЗБРАННОЕ" : "УБРАНО", on ? "Будет в Поставке." : "Убрано из избранного.");
+        haptic("light");
+        renderDiary();
+        renderMeals();
+      });
+    });
   }
 
   function renderEmber() {
@@ -678,6 +715,9 @@
       G.setDtCollapsed(!G.state.ui?.dtCollapsed);
       renderDtBars();
       haptic("light");
+    });
+    $("#btn-home-share").addEventListener("click", () => {
+      sharePostcard(G.state.lastPostcard || lastResolveCard);
     });
     $("#d5-base-peek").addEventListener("click", () => {
       G.markBaseTeachSeen();
