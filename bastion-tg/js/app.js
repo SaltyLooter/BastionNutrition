@@ -422,42 +422,52 @@
     G.rememberPostcard(card);
     resolveBrief = !!(opts && opts.brief);
     const firstResolve = !G.state.onboarding?.resolveIntroSeen;
+    const streakNow = G.state.streak;
     $("#resolve-lead").textContent = firstResolve
       ? "Первая вечерняя открытка: коротко, тепло, без стыда."
-      : (resolveBrief ? "Краткий итог — и дальше жить." : "Вечерняя открытка — не проверка и не стыд.");
-    $("#resolve-title").textContent = card.auto ? `Ночь закрыла день · ${card.title}` : card.title;
+      : (resolveBrief ? "Краткая открытка — и дальше жить." : "Открытка дня, не аудит.");
+    $("#resolve-title").textContent = card.auto ? `Ночь дописала · ${card.title}` : card.title;
+    $("#resolve-date").textContent = card.calendarDay
+      ? `${card.calendarDay} · день ${G.state.day}`
+      : `День ${G.state.day}`;
+    $("#resolve-stamp-n").textContent = String(streakNow);
     const band = $("#resolve-band");
-    band.textContent = card.corruptionIn > 0
-      ? `${card.bandLabel} · Ж${Math.round(card.dayFat)} / ${G.DT.fat}г · +${Math.round(card.corruptionIn)} скверны`
-      : `${card.bandLabel} · Ж${Math.round(card.dayFat)} / ${G.DT.fat}г`;
+    if (card.corruptionIn > 0) {
+      band.textContent = `${card.bandLabel} · жир дня в работе у очистителей`;
+    } else {
+      band.textContent = `${card.bandLabel} · день без лишней скверны`;
+    }
     band.className = `band ${card.band}`;
     $("#resolve-badges").innerHTML = (card.newBadges || []).map((b) => `<span class="chip energy">${b.name}</span>`).join("");
 
-    const streakNow = G.state.streak;
     const seriesText = card.survived
       ? (streakNow >= 2 ? `Огонёк серии · ${streakNow}` : "Огонёк жив")
       : "Завтра начнём снова — база держится";
     const fullRows = [
-      ["Снабжение", `${card.mealsToday} поставок · ${Math.round(card.dayKcal)} ккал`, false],
-      ["Щит", card.energyOk ? "Держал поле" : "Слабый день", !card.energyOk],
-      ["Логистика", card.logiOk ? "В норме" : "Склады просели", !card.logiOk],
-      ["Очистка", card.corruptionIn > 0 ? "Контейнеры ушли очистителям" : "Без дневной скверны", card.corruptionIn > 0],
-      ["Пакеты", card.mealSoft ? "Угощения за день приняты" : "Мягких пакетов не было", card.mealSoft],
+      ["Снабжение", `${card.mealsToday} поставок · тепло на базе`, false],
+      ["Щит", card.energyOk ? "Держал поле" : "Тихий день на посту", !card.energyOk],
+      ["Склады", card.logiOk ? "В ритме" : "Чуть просели — ок", !card.logiOk],
+      ["Очистка", card.corruptionIn > 0 ? "Контейнеры ушли в смену" : "Без дневной скверны", false],
+      ["Угощения", card.mealSoft ? "Честно приняты" : "Без мягких пакетов", false],
       ["Серия", seriesText, !card.survived],
     ];
     const rows = resolveBrief
       ? [
-          ["Снабжение", `${card.mealsToday} · ${Math.round(card.dayKcal)} ккал`, false],
+          ["Снабжение", `${card.mealsToday} поставок`, false],
           ["Серия", seriesText, !card.survived],
         ]
       : fullRows;
-    $("#resolve-rows").innerHTML = rows.map(([k, v, warn]) => `
-      <div class="row ${k === "Серия" && card.survived ? "row-ember" : ""}"><div class="k">${k}</div><div class="v ${warn ? "warn" : "ok"}">${v}</div></div>
+    $("#resolve-rows").innerHTML = rows.map(([k, v, soft]) => `
+      <div class="row ${k === "Серия" && card.survived ? "row-ember" : ""}"><div class="k">${k}</div><div class="v ${soft ? "soft" : "ok"}">${v}</div></div>
     `).join("");
     $("#resolve-lore").textContent = firstResolve
       ? `${card.lore} Завтра можно снова просто логировать — стройка не обязательна.`
       : card.lore;
     $("#btn-resolve-brief").classList.toggle("hidden", resolveBrief);
+    const postcard = $("#resolve-postcard");
+    postcard?.classList.remove("arrive");
+    void postcard?.offsetWidth;
+    postcard?.classList.add("arrive");
     G.markResolveIntroSeen();
     hideD1Nudge();
     showScreen("resolve");

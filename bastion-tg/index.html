@@ -308,16 +308,25 @@
 
   <!-- RESOLVE -->
   <section class="screen" data-screen="resolve">
-    <div class="sheet">
-      <h2>Итог дня</h2>
+    <div class="sheet resolve-sheet">
       <p class="lead" id="resolve-lead">Вечерняя открытка — не проверка и не стыд.</p>
-      <div class="card">
-        <h3 id="resolve-title">День снабжения</h3>
+      <article class="postcard" id="resolve-postcard">
+        <header class="postcard-top">
+          <div>
+            <div class="postcard-kicker">БАСТИОН · открытка дня</div>
+            <h2 id="resolve-title">День снабжения</h2>
+          </div>
+          <div class="postcard-stamp" aria-hidden="true">
+            <span class="stamp-flame"></span>
+            <span id="resolve-stamp-n">0</span>
+          </div>
+        </header>
+        <div class="postcard-date" id="resolve-date">—</div>
         <div class="band safe" id="resolve-band">Чисто</div>
         <div class="chips" id="resolve-badges"></div>
-        <div id="resolve-rows" class="resolve-rows"></div>
-      </div>
-      <p class="lead" id="resolve-lore"></p>
+        <div id="resolve-rows" class="resolve-rows postcard-rows"></div>
+        <p class="postcard-lore" id="resolve-lore"></p>
+      </article>
     </div>
     <div class="dock">
       <button class="btn-main" id="btn-next-day" type="button">ДАЛЬШЕ<small>новое утро</small></button>
