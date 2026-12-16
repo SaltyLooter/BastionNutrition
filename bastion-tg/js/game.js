@@ -1,0 +1,310 @@
+/** BASTION — game state for Telegram Mini App (absolute КБЖУ v0.3 + OQ-04 calendar). */
+(function (global) {
+  const DT = { kcal: 2000, protein: 120, fat: 70, carb: 220 };
+  const CORE_CAPACITY = 100;
+  const ALLOY_YIELD = 32;
+  const LOGISTICS_YIELD = 100;
+  const FAT_MEAL_SOFT = 18;
+  const CORR_PER_FAT_G = 2;
+  const FAT_SAFE = 1.0;
+  const FAT_CONTAMINATED = 1.3;
+  const FAT_HEAVY = 1.6;
+  const ENERGY_UPKEEP = 8;
+  const LOGI_UPKEEP = 6;
+  const SAVE_KEY = "bastion_tg_save_v1";
+
+  const MEALS = [
+    { name: "Завтрак", blurb: "Овсянка, яйца, кофе", kcal: 450, protein: 28, fat: 14, carb: 48, note: "Утренняя поставка согрела ядро.", tag: "обычный" },
+    { name: "Обед", blurb: "Курица, рис, овощи", kcal: 700, protein: 45, fat: 18, carb: 70, note: "Белок ушёл в сплав крепости.", tag: "обычный" },
+    { name: "Перекус", blurb: "Йогурт или фрукт", kcal: 200, protein: 12, fat: 5, carb: 24, note: "Лёгкая, но нужная доставка.", tag: "обычный" },
+    { name: "Торт", blurb: "Честно заносим угощение", kcal: 480, protein: 6, fat: 26, carb: 58, note: "Скверна в контейнере — очистители уже улыбаются.", tag: "угощение", treat: true },
+  ];
+
+  const COSTS = { hq2: 120, fabricator: 15, foundry: 40, hq3: 200 };
+
+  function todayKey() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  function addDays(key, delta) {
+    const [y, m, d] = key.split("-").map(Number);
+    const dt = new Date(y, m - 1, d, 12, 0, 0);
+    dt.setDate(dt.getDate() + delta);
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${dt.getFullYear()}-${mm}-${dd}`;
+  }
+
+  function freshState() {
+    return {
+      day: 1,
+      calendarDay: todayKey(),
+      streak: 0,
+      energy: 50,
+      alloy: 0,
+      logi: 40,
+      corr: 0,
+      mealsToday: 0,
+      dayClosed: false,
+      contaminatedToday: false,
+      dayKcal: 0,
+      dayProtein: 0,
+      dayFat: 0,
+      dayCarb: 0,
+      hqLevel: 1,
+      hqBonus: 0,
+      owned: { fabricator: false, foundry: false },
+      badges: { audit_3: false, audit_7: false },
+      pendingResolve: null,
+      log: "Ядро ждёт первую поставку в тёплых руинах.",
+    };
+  }
+
+  let state = freshState();
+
+  function convertMeal(meal) {
+    const energy = Math.round((meal.kcal / DT.kcal) * CORE_CAPACITY);
+    const alloy = Math.round((meal.protein / DT.protein) * ALLOY_YIELD * (1 + state.hqBonus));
+    const logi = Math.round((meal.carb / DT.carb) * LOGISTICS_YIELD);
+    const corr = Math.round(Math.max(0, meal.fat - FAT_MEAL_SOFT) * CORR_PER_FAT_G);
+    return { energy, alloy, logi, corr };
+  }
+
+  function macrosLine(meal) {
+    return `${Math.round(meal.kcal)} ккал · Б${Math.round(meal.protein)} · Ж${Math.round(meal.fat)} · У${Math.round(meal.carb)}`;
+  }
+
+  function fatBandId() {
+    const p = state.dayFat / DT.fat;
+    if (p > FAT_HEAVY) return "outbreak";
+    if (p > FAT_CONTAMINATED) return "heavy";
+    if (p > FAT_SAFE) return "contaminated";
+    return "safe";
+  }
+
+  function fatBandLabel(id) {
+    return ({ contaminated: "Загрязнение", heavy: "Тяжёлая скверна", outbreak: "Вспышка" }[id] || "Чисто");
+  }
+
+  function corruptionInDay() {
+    return Math.max(0, state.dayFat / DT.fat - 1) * 100;
+  }
+
+  function availableUpgrades() {
+    const out = [];
+    if (state.hqLevel === 1) out.push({ id: "hq2", name: "Ядро → 2", desc: "+5% к добыче сплава", cost: COSTS.hq2 });
+    if (!state.owned.fabricator) out.push({ id: "fabricator", name: "Фабрикатор", desc: "Логистика базы ощущается быстрее", cost: COSTS.fabricator });
+    if (state.hqLevel >= 2 && !state.owned.foundry) out.push({ id: "foundry", name: "Плавильня", desc: "+10% к добыче сплава", cost: COSTS.foundry });
+    if (state.hqLevel === 2) out.push({ id: "hq3", name: "Ядро → 3", desc: "Стретч-цель недели", cost: COSTS.hq3 });
+    return out;
+  }
+
+  function buyUpgrade(id) {
+    const u = availableUpgrades().find((x) => x.id === id);
+    if (!u || state.alloy < u.cost) return false;
+    state.alloy -= u.cost;
+    if (id === "hq2") { state.hqLevel = 2; state.hqBonus = 0.05; }
+    if (id === "fabricator") state.owned.fabricator = true;
+    if (id === "foundry") { state.owned.foundry = true; state.hqBonus += 0.1; }
+    if (id === "hq3") { state.hqLevel = 3; state.hqBonus += 0.05; }
+    state.log = `${u.name}: сплав ушёл в рост базы.`;
+    save();
+    return true;
+  }
+
+  function acceptMeal(meal) {
+    if (state.dayClosed) return null;
+    const gain = convertMeal(meal);
+    state.energy += gain.energy;
+    state.alloy += gain.alloy;
+    state.logi += gain.logi;
+    state.corr += gain.corr;
+    state.dayKcal += meal.kcal;
+    state.dayProtein += meal.protein;
+    state.dayFat += meal.fat;
+    state.dayCarb += meal.carb;
+    state.mealsToday += 1;
+    if (gain.corr > 0) state.contaminatedToday = true;
+    state.energy = Math.max(0, state.energy - ENERGY_UPKEEP);
+    state.logi = Math.max(0, state.logi - LOGI_UPKEEP);
+    state.log = meal.note;
+    save();
+    return gain;
+  }
+
+  function unlockBadges() {
+    const unlocked = [];
+    [3, 7].forEach((n) => {
+      const key = `audit_${n}`;
+      if (state.streak >= n && !state.badges[key]) {
+        state.badges[key] = true;
+        unlocked.push({ id: key, name: `Аудит ${n}` });
+      }
+    });
+    return unlocked;
+  }
+
+  function resolveDay() {
+    if (state.mealsToday === 0 || state.dayClosed) return null;
+    const energyOk = state.energy >= 35;
+    const logiOk = state.logi >= 20;
+    const band = fatBandId();
+    const corrIn = corruptionInDay();
+    const outbreak = band === "outbreak";
+    const survived = energyOk && logiOk && !outbreak;
+    const mealSoft = state.contaminatedToday;
+    let title = "День снабжения";
+    let lore = "День закрыт. Руины дышат спокойнее.";
+    if (outbreak) {
+      title = "Вспышка скверны";
+      lore = "Жир ушёл далеко за норму. Это шторм, не стыд — завтра светлее.";
+    } else if (!survived) {
+      title = "День на посту";
+      lore = "База всё ещё держится. Командир на месте.";
+    } else if (band === "heavy") {
+      title = "Тяжёлая очистка";
+      lore = "Очистители переработают скверну. Честный лог уже помог.";
+    } else if (band === "contaminated") {
+      title = "День очистки";
+      lore = "Скверна дня — работа для очистителей, не приговор.";
+    } else if (mealSoft) {
+      lore = "Пакеты с приёмов ушли в контейнер. По дню — чисто.";
+    }
+
+    state.streak = survived ? state.streak + 1 : 0;
+    const newBadges = unlockBadges();
+    state.corr = Math.max(state.corr, corrIn);
+    if (band === "outbreak") state.corr = Math.max(0, state.corr - 10);
+    else if (band === "heavy") state.corr = Math.max(0, state.corr - 18);
+    else if (band === "contaminated") state.corr = Math.max(0, state.corr - 28);
+    else state.corr = Math.max(0, state.corr - (mealSoft ? 20 : 8));
+
+    state.dayClosed = true;
+    const card = {
+      title,
+      lore,
+      band,
+      bandLabel: fatBandLabel(band),
+      dayFat: state.dayFat,
+      corruptionIn: corrIn,
+      mealsToday: state.mealsToday,
+      dayKcal: state.dayKcal,
+      survived,
+      mealSoft,
+      energyOk,
+      logiOk,
+      newBadges,
+      auto: false,
+      calendarDay: state.calendarDay,
+    };
+    save();
+    return card;
+  }
+
+  function rollNextDay() {
+    state.calendarDay = addDays(state.calendarDay || todayKey(), 1);
+    state.day += 1;
+    state.mealsToday = 0;
+    state.dayClosed = false;
+    state.contaminatedToday = false;
+    state.dayKcal = 0;
+    state.dayProtein = 0;
+    state.dayFat = 0;
+    state.dayCarb = 0;
+  }
+
+  function nextDay() {
+    if (!state.dayClosed) return;
+    rollNextDay();
+    state.log = state.streak > 0
+      ? `Доброе утро (${state.calendarDay}). Серия ${state.streak}.`
+      : `Доброе утро (${state.calendarDay}). Ядро ждёт завтрак.`;
+    save();
+  }
+
+  function syncCalendar() {
+    const today = todayKey();
+    if (!state.calendarDay) state.calendarDay = today;
+    let hadAuto = false;
+    while (state.calendarDay < today) {
+      if (!state.dayClosed) {
+        if (state.mealsToday > 0) {
+          const card = resolveDay();
+          if (card) {
+            card.auto = true;
+            state.pendingResolve = card;
+            hadAuto = true;
+          }
+        } else {
+          state.streak = 0;
+          state.dayClosed = true;
+        }
+      }
+      rollNextDay();
+    }
+    save();
+    return hadAuto;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (_) { /* ignore quota */ }
+    if (global.Telegram?.WebApp?.CloudStorage) {
+      try {
+        global.Telegram.WebApp.CloudStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (_) { /* optional */ }
+    }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      state = Object.assign(freshState(), data);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function reset() {
+    state = freshState();
+    save();
+  }
+
+  function snapshot() {
+    return JSON.parse(JSON.stringify(state));
+  }
+
+  function consumePendingResolve() {
+    const card = state.pendingResolve;
+    state.pendingResolve = null;
+    save();
+    return card;
+  }
+
+  global.BastionGame = {
+    DT,
+    MEALS,
+    convertMeal,
+    macrosLine,
+    acceptMeal,
+    resolveDay,
+    nextDay,
+    syncCalendar,
+    availableUpgrades,
+    buyUpgrade,
+    load,
+    save,
+    reset,
+    snapshot,
+    consumePendingResolve,
+    fatBandLabel,
+    get state() { return state; },
+  };
+})(window);

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>БАСТИОН</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="app">
+  <div id="boot" class="boot">
+    <h1>БАСТИОН</h1>
+    <p>Каждый приём пищи — ход снабжения крепости в тёплых руинах. Честный лог сильнее стыда.</p>
+    <button class="btn-main" id="boot-start" type="button">ВОЙТИ В БАСТИОН<small>открыть дневник поставок</small></button>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite">
+    <div class="t" id="toast-title">ПОСТАВКА</div>
+    <div class="b" id="toast-body">Принята</div>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen active" data-screen="home">
+    <header class="top">
+      <div class="logo">БАСТИОН</div>
+      <div class="day" id="day-label">День 1</div>
+    </header>
+    <div class="res" id="res-bar"></div>
+    <div class="stage">
+      <div class="stage-bg"></div>
+      <div class="stage-veil"></div>
+      <div class="pins">
+        <div class="pin warehouse"><div class="sprite"></div><div class="label">Склад</div></div>
+        <div class="pin hq"><div class="sprite"></div><div class="label" id="hq-label">Ядро 1</div></div>
+        <div class="pin scrubber"><div class="sprite"></div><div class="label">Очистка</div></div>
+      </div>
+      <div class="log-card" id="log-card">Бортжурнал: ядро ждёт первую поставку.</div>
+    </div>
+    <div class="dock">
+      <div class="hint" id="meals-hint">Сегодня поставок: 0</div>
+      <button class="btn-main" id="btn-supply" type="button">ПОСТАВКА<small>занести приём пищи</small></button>
+      <div class="btn-row">
+        <button class="btn-quiet" id="btn-base" type="button">База</button>
+        <button class="btn-quiet" id="btn-resolve" type="button" disabled>Итог дня</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="screen" data-screen="log">
+    <div class="sheet">
+      <h2>Поставка</h2>
+      <p class="lead">Фактические ккал и граммы. Норма дня: 2000 / Б120 / Ж70 / У220.</p>
+      <div id="meal-list"></div>
+      <button class="meal-btn" id="btn-custom" type="button">
+        <strong>Свой приём</strong>
+        <span>Ввести ккал и БЖУ вручную</span>
+      </button>
+    </div>
+    <div class="dock">
+      <button class="btn-quiet" data-back="home" type="button">Назад</button>
+    </div>
+  </section>
+
+  <!-- CUSTOM -->
+  <section class="screen" data-screen="custom">
+    <div class="sheet">
+      <h2>Свой приём</h2>
+      <p class="lead">Шагай ккал и граммы — превью ресурсов обновится сразу.</p>
+      <div class="custom-grid" id="custom-grid"></div>
+      <div class="chips" id="custom-preview"></div>
+    </div>
+    <div class="dock">
+      <button class="btn-main" id="btn-custom-go" type="button">ДАЛЬШЕ<small>к карточке поставки</small></button>
+      <button class="btn-quiet" data-back="log" type="button">Назад</button>
+    </div>
+  </section>
+
+  <!-- CONFIRM -->
+  <section class="screen" data-screen="confirm">
+    <div class="sheet">
+      <h2>Карточка поставки</h2>
+      <p class="lead" id="confirm-lead">—</p>
+      <div class="card">
+        <h3 id="confirm-name">Еда</h3>
+        <div class="chips" id="confirm-chips"></div>
+      </div>
+      <p id="confirm-note" class="lead"></p>
+    </div>
+    <div class="dock">
+      <button class="btn-main" id="btn-accept" type="button">ПРИНЯТЬ<small>отправить на базу</small></button>
+      <button class="btn-quiet" data-back="log" type="button">Изменить</button>
+    </div>
+  </section>
+
+  <!-- BASE / SHOP -->
+  <section class="screen" data-screen="base">
+    <div class="sheet">
+      <h2>База</h2>
+      <p class="lead">Сплав из белка идёт в рост крепости в руинах.</p>
+      <div class="card">
+        <h3 id="shop-hq">Уровень ядра: 1</h3>
+        <p id="shop-alloy">Сплав: 0</p>
+        <p id="shop-bonus" style="margin-top:6px">Бонус добычи: +0%</p>
+        <p id="shop-owned" style="margin-top:6px">На базе: Ядро 1</p>
+      </div>
+      <h3 style="margin:14px 0 8px;font-size:15px">Доступно</h3>
+      <div id="upgrade-list"></div>
+    </div>
+    <div class="dock">
+      <button class="btn-quiet" data-back="home" type="button">К базе</button>
+    </div>
+  </section>
+
+  <!-- RESOLVE -->
+  <section class="screen" data-screen="resolve">
+    <div class="sheet">
+      <h2>Итог дня</h2>
+      <p class="lead">Вечерняя открытка — не проверка и не стыд.</p>
+      <div class="card">
+        <h3 id="resolve-title">День снабжения</h3>
+        <div class="band safe" id="resolve-band">Чисто</div>
+        <div class="chips" id="resolve-badges"></div>
+        <div id="resolve-rows"></div>
+      </div>
+      <p class="lead" id="resolve-lore"></p>
+    </div>
+    <div class="dock">
+      <button class="btn-main" id="btn-next-day" type="button">ДАЛЬШЕ<small>новое утро</small></button>
+    </div>
+  </section>
+
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

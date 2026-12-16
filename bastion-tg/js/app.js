@@ -1,0 +1,304 @@
+(function () {
+  const G = window.BastionGame;
+  const tg = window.Telegram?.WebApp;
+
+  const custom = { kcal: 600, protein: 35, fat: 20, carb: 55 };
+  let pendingMeal = null;
+  let toastTimer = null;
+
+  function $(sel) { return document.querySelector(sel); }
+  function $all(sel) { return [...document.querySelectorAll(sel)]; }
+
+  function initTelegram() {
+    if (!tg) return;
+    tg.ready();
+    tg.expand();
+    try { tg.requestFullscreen?.(); } catch (_) { /* optional */ }
+    tg.setHeaderColor?.("#e7dccf");
+    tg.setBackgroundColor?.("#f3ebe0");
+    tg.disableVerticalSwipes?.();
+    document.documentElement.style.setProperty("--tg-vh", (tg.viewportStableHeight || window.innerHeight) + "px");
+    tg.onEvent?.("viewportChanged", () => {
+      document.documentElement.style.setProperty("--tg-vh", (tg.viewportStableHeight || window.innerHeight) + "px");
+    });
+    tg.BackButton?.onClick(() => {
+      const active = document.querySelector(".screen.active")?.dataset.screen;
+      if (active && active !== "home" && active !== "resolve") showScreen("home");
+      else tg.close?.();
+    });
+  }
+
+  function syncBackButton(screen) {
+    if (!tg?.BackButton) return;
+    if (screen === "home" || screen === "resolve") tg.BackButton.hide();
+    else tg.BackButton.show();
+  }
+
+  function haptic(type) {
+    try {
+      if (type === "success") tg?.HapticFeedback?.notificationOccurred("success");
+      else if (type === "warn") tg?.HapticFeedback?.notificationOccurred("warning");
+      else tg?.HapticFeedback?.impactOccurred("light");
+    } catch (_) { /* browser preview */ }
+  }
+
+  function showToast(title, body) {
+    const el = $("#toast");
+    $("#toast-title").textContent = title;
+    $("#toast-body").textContent = body;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+  }
+
+  function showScreen(name) {
+    $all(".screen").forEach((s) => s.classList.toggle("active", s.dataset.screen === name));
+    syncBackButton(name);
+    if (name === "home") syncMainButtonHome();
+    else if (tg?.MainButton) tg.MainButton.hide();
+    refresh();
+  }
+
+  function syncMainButtonHome() {
+    if (!tg?.MainButton) return;
+    const s = G.state;
+    if (s.dayClosed) {
+      tg.MainButton.hide();
+      return;
+    }
+    tg.MainButton.setText("ПОСТАВКА");
+    tg.MainButton.color = "#c9843a";
+    tg.MainButton.textColor = "#2a1a0c";
+    tg.MainButton.show();
+    tg.MainButton.onClick(() => {
+      showScreen("log");
+      haptic("light");
+    });
+  }
+
+  function renderRes() {
+    const s = G.state;
+    $("#res-bar").innerHTML = [
+      ["energy", "Энергия", Math.round(s.energy)],
+      ["alloy", "Сплав", Math.round(s.alloy)],
+      ["logi", "Логистика", Math.round(s.logi)],
+      ["corr", "Скверна", Math.round(s.corr)],
+    ].map(([k, cap, v]) => `
+      <div class="cell"><div class="val ${k}">${v}</div><div class="cap">${cap}</div></div>
+    `).join("");
+  }
+
+  function refresh() {
+    const s = G.state;
+    $("#day-label").textContent = `День ${s.day} · ${s.calendarDay} · серия ${s.streak} · ядро ${s.hqLevel}`;
+    $("#hq-label").textContent = `Ядро ${s.hqLevel}`;
+    $("#log-card").textContent = `Бортжурнал: ${s.log}`;
+    $("#log-card").classList.toggle("hot", false);
+    $("#meals-hint").textContent = s.dayClosed
+      ? "День закрыт · «Дальше» в итоге или ждать 00:00"
+      : `Сегодня (${s.calendarDay}) поставок: ${s.mealsToday} · потом «Итог дня»`;
+    $("#btn-resolve").disabled = !(s.mealsToday > 0 && !s.dayClosed);
+    $("#btn-supply").disabled = !!s.dayClosed;
+    renderRes();
+    renderShop();
+    if (document.querySelector('.screen.active[data-screen="home"]')) syncMainButtonHome();
+  }
+
+  function chipsHtml(gain) {
+    const parts = [
+      `<span class="chip energy">+${gain.energy} энергия</span>`,
+      `<span class="chip alloy">+${gain.alloy} сплав</span>`,
+      `<span class="chip logi">+${gain.logi} логистика</span>`,
+    ];
+    if (gain.corr > 0) parts.push(`<span class="chip corr">+${gain.corr} скверна</span>`);
+    return parts.join("");
+  }
+
+  function renderMeals() {
+    $("#meal-list").innerHTML = G.MEALS.map((m, i) => `
+      <button class="meal-btn" type="button" data-meal="${i}">
+        <strong>${m.name}</strong>
+        <span>${m.blurb} · ${G.macrosLine(m)}</span>
+      </button>
+    `).join("");
+    $all("[data-meal]").forEach((btn) => {
+      btn.addEventListener("click", () => openConfirm(G.MEALS[Number(btn.dataset.meal)]));
+    });
+  }
+
+  function openConfirm(meal) {
+    pendingMeal = { ...meal };
+    const gain = G.convertMeal(pendingMeal);
+    $("#confirm-name").textContent = pendingMeal.name;
+    $("#confirm-lead").textContent = `${pendingMeal.blurb}\n${G.macrosLine(pendingMeal)}`;
+    $("#confirm-note").textContent = pendingMeal.note;
+    $("#confirm-chips").innerHTML = chipsHtml(gain);
+    showScreen("confirm");
+    haptic("light");
+  }
+
+  function renderCustom() {
+    const fields = [
+      ["kcal", "Ккал", 50],
+      ["protein", "Белок, г", 1],
+      ["fat", "Жир, г", 1],
+      ["carb", "Углеводы, г", 1],
+    ];
+    $("#custom-grid").innerHTML = fields.map(([key, label, step]) => `
+      <label>${label}</label>
+      <div class="stepper">
+        <button type="button" data-c="${key}" data-d="-${step}">−</button>
+        <div class="n" id="c-${key}">${custom[key]}</div>
+        <button type="button" data-c="${key}" data-d="${step}">+</button>
+      </div>
+    `).join("");
+    $all("#custom-grid button").forEach((b) => {
+      b.addEventListener("click", () => {
+        const key = b.dataset.c;
+        custom[key] = Math.max(0, custom[key] + Number(b.dataset.d));
+        $(`#c-${key}`).textContent = custom[key];
+        updateCustomPreview();
+      });
+    });
+    updateCustomPreview();
+  }
+
+  function updateCustomPreview() {
+    const meal = { name: "Свой приём", kcal: custom.kcal, protein: custom.protein, fat: custom.fat, carb: custom.carb, note: "Своя поставка принята.", tag: "свой", blurb: "" };
+    meal.blurb = G.macrosLine(meal);
+    $("#custom-preview").innerHTML = chipsHtml(G.convertMeal(meal));
+  }
+
+  function renderShop() {
+    const s = G.state;
+    $("#shop-hq").textContent = `Уровень ядра: ${s.hqLevel}`;
+    $("#shop-alloy").textContent = `Сплав: ${Math.round(s.alloy)}`;
+    $("#shop-bonus").textContent = `Бонус добычи: +${Math.round(s.hqBonus * 100)}%`;
+    const owned = [`Ядро ${s.hqLevel}`];
+    if (s.owned.fabricator) owned.push("Фабрикатор");
+    if (s.owned.foundry) owned.push("Плавильня");
+    $("#shop-owned").textContent = `На базе: ${owned.join(", ")}`;
+    const ups = G.availableUpgrades();
+    $("#upgrade-list").innerHTML = ups.length ? ups.map((u) => `
+      <button class="upgrade-btn" type="button" data-up="${u.id}" ${s.alloy < u.cost ? "disabled" : ""}>
+        <strong>${u.name} · ${u.cost} сплава</strong>
+        <span>${u.desc}</span>
+      </button>
+    `).join("") : `<p class="lead">Пока всё построено на этом этапе.</p>`;
+    $all("[data-up]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (G.buyUpgrade(btn.dataset.up)) {
+          haptic("success");
+          showToast("УЛУЧШЕНИЕ", "Установлено на базе.");
+          showScreen("home");
+        }
+      });
+    });
+  }
+
+  function presentResolve(card) {
+    if (!card) return;
+    $("#resolve-title").textContent = card.auto ? `Ночь закрыла день · ${card.title}` : card.title;
+    const band = $("#resolve-band");
+    band.textContent = card.corruptionIn > 0
+      ? `${card.bandLabel} · Ж${Math.round(card.dayFat)} / ${G.DT.fat}г · +${Math.round(card.corruptionIn)} скверны`
+      : `${card.bandLabel} · Ж${Math.round(card.dayFat)} / ${G.DT.fat}г`;
+    band.className = `band ${card.band}`;
+    $("#resolve-badges").innerHTML = (card.newBadges || []).map((b) => `<span class="chip energy">${b.name}</span>`).join("");
+    const rows = [
+      ["Снабжение", `${card.mealsToday} поставок · ${Math.round(card.dayKcal)} ккал`, false],
+      ["Щит", card.energyOk ? "Держал поле" : "Слабый день", !card.energyOk],
+      ["Логистика", card.logiOk ? "В норме" : "Склады просели", !card.logiOk],
+      ["Очистка", card.corruptionIn > 0 ? "Контейнеры ушли очистителям" : "Без дневной скверны", card.corruptionIn > 0],
+      ["Пакеты", card.mealSoft ? "Угощения за день приняты" : "Мягких пакетов не было", card.mealSoft],
+      ["Серия", card.survived ? "Огонёк жив" : "Завтра начнём снова", !card.survived],
+    ];
+    $("#resolve-rows").innerHTML = rows.map(([k, v, warn]) => `
+      <div class="row"><div class="k">${k}</div><div class="v ${warn ? "warn" : "ok"}">${v}</div></div>
+    `).join("");
+    $("#resolve-lore").textContent = card.lore;
+    showScreen("resolve");
+    haptic(card.survived ? "success" : "warn");
+  }
+
+  function wire() {
+    $("#boot-start").addEventListener("click", () => {
+      $("#boot").classList.add("hidden");
+      G.syncCalendar();
+      const pending = G.consumePendingResolve();
+      if (pending) presentResolve(pending);
+      else showScreen("home");
+      haptic("success");
+    });
+
+    $("#btn-supply").addEventListener("click", () => {
+      if (G.state.dayClosed) return;
+      showScreen("log");
+    });
+    $("#btn-base").addEventListener("click", () => showScreen("base"));
+    $("#btn-resolve").addEventListener("click", () => {
+      const card = G.resolveDay();
+      presentResolve(card);
+    });
+    $("#btn-next-day").addEventListener("click", () => {
+      G.nextDay();
+      showScreen("home");
+      haptic("light");
+    });
+    $("#btn-custom").addEventListener("click", () => {
+      renderCustom();
+      showScreen("custom");
+    });
+    $("#btn-custom-go").addEventListener("click", () => {
+      openConfirm({
+        name: "Свой приём",
+        blurb: G.macrosLine(custom),
+        kcal: custom.kcal,
+        protein: custom.protein,
+        fat: custom.fat,
+        carb: custom.carb,
+        note: "Своя поставка принята. База учитывает честные цифры.",
+        tag: "свой",
+      });
+    });
+    $("#btn-accept").addEventListener("click", () => {
+      if (!pendingMeal) return;
+      const gain = G.acceptMeal(pendingMeal);
+      pendingMeal = null;
+      showToast("ПОСТАВКА ПРИНЯТА", [
+        gain.energy && "ядро вспыхнуло",
+        gain.alloy && "сплав принят",
+        gain.logi && "склад пополнился",
+        gain.corr && "скверна ушла в очистку",
+      ].filter(Boolean).join(" · ") || "База отозвалась.");
+      haptic("success");
+      showScreen("home");
+    });
+
+    $all("[data-back]").forEach((b) => {
+      b.addEventListener("click", () => showScreen(b.dataset.back));
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const had = G.syncCalendar();
+        if (had) {
+          const card = G.consumePendingResolve();
+          if (card) presentResolve(card);
+        }
+        refresh();
+      }
+    });
+  }
+
+  function boot() {
+    initTelegram();
+    G.load();
+    G.syncCalendar();
+    renderMeals();
+    wire();
+    refresh();
+  }
+
+  boot();
+})();

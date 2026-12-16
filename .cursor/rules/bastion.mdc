@@ -10,7 +10,8 @@ Habit-first КБЖУ city-builder survival. Goal: pleasant honest logging with c
 ## SSOT & repos
 
 - Product/design SSOT: Notion hub **BASTION** (not local HTML as live truth).
-- Code: `bastion-godot/` (Godot **4.3**). HTML/art boards = pitch archive.
+- **Primary client: Telegram Mini App** in `bastion-tg/` ([WebApps docs](https://core.telegram.org/bots/webapps)).
+- `bastion-godot/` = archived vertical-slice sandbox (Godot 4.3), not the ship target.
 - GitHub primary: `https://github.com/SaltyLooter/FatBuild.git` (`origin`). Cursor Origin may exist as `cursor`.
 - Never commit `tools/Godot.app/`, `.venv/`, `bastion-godot/.godot/`, secrets.
 
@@ -27,10 +28,11 @@ Habit-first КБЖУ city-builder survival. Goal: pleasant honest logging with c
 - Prefer extending `GameState` + `main.gd` over new systems.
 - After slice changes: run Godot smoke  
   `tools/Godot.app/Contents/MacOS/Godot --headless --path bastion-godot -s scripts/smoke_test.gd`
-- UI: dark-fantasy pixel world + clean readable chrome; avoid shame copy; Resolve = postcard not audit.
-- When polishing look: match `bastion-ui-kit.html` / `art/` — not generic debug panels.
+- **Art direction (2026-12 lock):** soft sunlit ruins + moss/flowers/teal magic — NOT gothic black, crushed shadows, or depressive neon cyber. Warm stone, readable midtones, cozy hope.
+- UI: light warm chrome (`#f3ebe0` stage); avoid shame copy; Resolve = postcard not audit.
+- TG Mini App: call `Telegram.WebApp.ready()` + `expand()`; use MainButton/BackButton/Haptics; persist localStorage (+ CloudStorage when present); respect safe areas / `--tg-viewport-stable-height`.
 - Update Notion changelog for meaningful locks; keep replies concise (user prefers Russian, short).
 
 ## Near-term priority
 
-Vertical slice feel → UI skin + living base → D0–D2 onboarding/sfx → sinks after HQ3. Defer clans, photo-AI, raids.
+Ship `bastion-tg/` loop on HTTPS + BotFather → playtest week-1 → D0–D2 onboarding → sinks after HQ3. Defer clans, photo-AI, raids.
