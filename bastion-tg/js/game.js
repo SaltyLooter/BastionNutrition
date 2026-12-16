@@ -78,6 +78,7 @@
       pendingResolve: null,
       lastMeal: null,
       recentMeals: [],
+      favorites: [],
       diary: [],
       log: "Ядро ждёт первую поставку в тёплых руинах.",
       onboarding: {
@@ -281,6 +282,39 @@
       at: Date.now(),
     };
     state.diary = [entry, ...(state.diary || [])].slice(0, 40);
+  }
+
+  function mealSnap(meal) {
+    return {
+      name: meal.name,
+      blurb: meal.blurb || "",
+      kcal: meal.kcal,
+      protein: meal.protein,
+      fat: meal.fat,
+      carb: meal.carb,
+      note: meal.note || "Поставка принята.",
+      tag: meal.tag || "повтор",
+      treat: !!meal.treat,
+    };
+  }
+
+  function isFavorite(meal) {
+    const key = mealKey(meal);
+    return (state.favorites || []).some((m) => mealKey(m) === key);
+  }
+
+  function toggleFavorite(meal) {
+    const key = mealKey(meal);
+    const list = state.favorites || [];
+    const idx = list.findIndex((m) => mealKey(m) === key);
+    if (idx >= 0) {
+      state.favorites = list.filter((_, i) => i !== idx);
+      save();
+      return false;
+    }
+    state.favorites = [mealSnap(meal), ...list.filter((m) => mealKey(m) !== key)].slice(0, 3);
+    save();
+    return true;
   }
 
   function acceptMeal(meal) {
@@ -640,6 +674,8 @@
     markSocialTeachSeen,
     skipSocialTeach,
     rememberPostcard,
+    isFavorite,
+    toggleFavorite,
     fatBandLabel,
     get state() { return state; },
   };

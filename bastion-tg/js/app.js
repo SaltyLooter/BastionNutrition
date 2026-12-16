@@ -265,18 +265,45 @@
     return parts.join("");
   }
 
+  function syncFavButton() {
+    const btn = $("#btn-fav-toggle");
+    if (!btn || !pendingMeal) return;
+    const on = G.isFavorite(pendingMeal);
+    btn.textContent = on ? "★ В избранном" : "☆ В избранное";
+  }
+
   function renderMeals() {
+    const favs = G.state.favorites || [];
+    const favEl = $("#fav-meals");
+    if (favs.length && !G.state.dayClosed) {
+      favEl.innerHTML = `<p class="recent-label">Избранное</p>` + favs.map((m, i) => `
+        <button class="meal-btn meal-hero" type="button" data-fav="${i}">
+          <strong>★ ${m.name}</strong>
+          <span>${G.macrosLine(m)}</span>
+        </button>
+      `).join("");
+      $all("[data-fav]").forEach((btn) => {
+        btn.addEventListener("click", () => openConfirm(favs[Number(btn.dataset.fav)]));
+      });
+      favEl.classList.remove("hidden");
+    } else {
+      favEl.innerHTML = "";
+      favEl.classList.add("hidden");
+    }
+
     const recent = G.state.recentMeals || [];
     const recentEl = $("#recent-meals");
-    if (recent.length && !G.state.dayClosed) {
-      recentEl.innerHTML = `<p class="recent-label">Быстрый повтор</p>` + recent.map((m, i) => `
+    const favKeys = new Set(favs.map((m) => `${m.name}|${m.kcal}|${m.protein}|${m.fat}|${m.carb}`));
+    const recentOnly = recent.filter((m) => !favKeys.has(`${m.name}|${m.kcal}|${m.protein}|${m.fat}|${m.carb}`));
+    if (recentOnly.length && !G.state.dayClosed) {
+      recentEl.innerHTML = `<p class="recent-label">Быстрый повтор</p>` + recentOnly.map((m, i) => `
         <button class="meal-btn meal-hero" type="button" data-recent="${i}">
           <strong>Ещё раз · ${m.name}</strong>
           <span>${G.macrosLine(m)}</span>
         </button>
       `).join("");
       $all("[data-recent]").forEach((btn) => {
-        btn.addEventListener("click", () => openConfirm(recent[Number(btn.dataset.recent)]));
+        btn.addEventListener("click", () => openConfirm(recentOnly[Number(btn.dataset.recent)]));
       });
       recentEl.classList.remove("hidden");
     } else {
@@ -304,6 +331,7 @@
     $("#confirm-chips").innerHTML = chipsHtml(gain);
     const back = $('[data-screen="confirm"] [data-back]');
     if (back) back.dataset.back = backTo || "log";
+    syncFavButton();
     showScreen("confirm");
     haptic("light");
   }
@@ -753,6 +781,14 @@
         note: "Своя поставка принята. База учитывает честные цифры.",
         tag: "свой",
       });
+    });
+    $("#btn-fav-toggle").addEventListener("click", () => {
+      if (!pendingMeal) return;
+      const on = G.toggleFavorite(pendingMeal);
+      syncFavButton();
+      showToast(on ? "ИЗБРАННОЕ" : "УБРАНО", on ? "До 3 слотов · быстрый повтор в Поставке." : "Больше не в избранном.");
+      haptic("light");
+      renderMeals();
     });
     $("#btn-accept").addEventListener("click", () => {
       if (!pendingMeal) return;
