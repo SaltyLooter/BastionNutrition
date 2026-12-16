@@ -6,6 +6,7 @@
   let pendingMeal = null;
   let toastTimer = null;
   let awaitingFirstDelight = false;
+  let resolveBrief = false;
 
   function $(sel) { return document.querySelector(sel); }
   function $all(sel) { return [...document.querySelectorAll(sel)]; }
@@ -105,7 +106,7 @@
 
   function refresh() {
     const s = G.state;
-    $("#day-label").textContent = `День ${s.day} · ${s.calendarDay} · серия ${s.streak} · ядро ${s.hqLevel}`;
+    $("#day-label").textContent = `День ${s.day} · ${s.calendarDay} · ядро ${s.hqLevel}`;
     $("#hq-label").textContent = `Ядро ${s.hqLevel}`;
     $("#log-card").textContent = `Бортжурнал: ${s.log}`;
     $("#log-card").classList.toggle("hot", false);
@@ -113,6 +114,7 @@
     $("#pin-fabricator")?.classList.toggle("hidden", !s.owned.fabricator);
     $("#pin-foundry")?.classList.toggle("hidden", !s.owned.foundry);
     $("#pin-garden")?.classList.toggle("hidden", !s.owned.moss_garden);
+    renderEmber();
 
     const canResolve = s.mealsToday > 0 && !s.dayClosed;
     const readyPostcard = s.mealsToday >= 2 && !s.dayClosed;
@@ -138,7 +140,19 @@
     if (document.querySelector('.screen.active[data-screen="home"]')) {
       syncMainButtonHome();
       maybeShowD1Nudge();
+      maybeShowStreakTeach();
     }
+  }
+
+  function renderEmber() {
+    const el = $("#streak-ember");
+    if (!el) return;
+    const n = G.state.streak || 0;
+    const level = G.emberLevel();
+    el.dataset.level = String(level);
+    $("#ember-n").textContent = String(n);
+    el.title = n > 0 ? `Серия ${n} — огонёк возвращения` : "Серия пока спит — завтра можно зажечь";
+    el.setAttribute("aria-label", n > 0 ? `Серия ${n}` : "Серия 0");
   }
 
   function renderRepeat() {
@@ -275,12 +289,13 @@
     });
   }
 
-  function presentResolve(card) {
+  function presentResolve(card, opts) {
     if (!card) return;
+    resolveBrief = !!(opts && opts.brief);
     const firstResolve = !G.state.onboarding?.resolveIntroSeen;
     $("#resolve-lead").textContent = firstResolve
       ? "Первая вечерняя открытка: коротко, тепло, без стыда."
-      : "Вечерняя открытка — не проверка и не стыд.";
+      : (resolveBrief ? "Краткий итог — и дальше жить." : "Вечерняя открытка — не проверка и не стыд.");
     $("#resolve-title").textContent = card.auto ? `Ночь закрыла день · ${card.title}` : card.title;
     const band = $("#resolve-band");
     band.textContent = card.corruptionIn > 0
@@ -288,20 +303,32 @@
       : `${card.bandLabel} · Ж${Math.round(card.dayFat)} / ${G.DT.fat}г`;
     band.className = `band ${card.band}`;
     $("#resolve-badges").innerHTML = (card.newBadges || []).map((b) => `<span class="chip energy">${b.name}</span>`).join("");
-    const rows = [
+
+    const streakNow = G.state.streak;
+    const seriesText = card.survived
+      ? (streakNow >= 2 ? `Огонёк серии · ${streakNow}` : "Огонёк жив")
+      : "Завтра начнём снова — база держится";
+    const fullRows = [
       ["Снабжение", `${card.mealsToday} поставок · ${Math.round(card.dayKcal)} ккал`, false],
       ["Щит", card.energyOk ? "Держал поле" : "Слабый день", !card.energyOk],
       ["Логистика", card.logiOk ? "В норме" : "Склады просели", !card.logiOk],
       ["Очистка", card.corruptionIn > 0 ? "Контейнеры ушли очистителям" : "Без дневной скверны", card.corruptionIn > 0],
       ["Пакеты", card.mealSoft ? "Угощения за день приняты" : "Мягких пакетов не было", card.mealSoft],
-      ["Серия", card.survived ? "Огонёк жив" : "Завтра начнём снова", !card.survived],
+      ["Серия", seriesText, !card.survived],
     ];
+    const rows = resolveBrief
+      ? [
+          ["Снабжение", `${card.mealsToday} · ${Math.round(card.dayKcal)} ккал`, false],
+          ["Серия", seriesText, !card.survived],
+        ]
+      : fullRows;
     $("#resolve-rows").innerHTML = rows.map(([k, v, warn]) => `
-      <div class="row"><div class="k">${k}</div><div class="v ${warn ? "warn" : "ok"}">${v}</div></div>
+      <div class="row ${k === "Серия" && card.survived ? "row-ember" : ""}"><div class="k">${k}</div><div class="v ${warn ? "warn" : "ok"}">${v}</div></div>
     `).join("");
     $("#resolve-lore").textContent = firstResolve
       ? `${card.lore} Завтра можно снова просто логировать — стройка не обязательна.`
       : card.lore;
+    $("#btn-resolve-brief").classList.toggle("hidden", resolveBrief);
     G.markResolveIntroSeen();
     hideD1Nudge();
     showScreen("resolve");
@@ -313,9 +340,18 @@
   }
 
   function maybeShowD1Nudge() {
-    const el = $("#d1-nudge");
-    if (G.shouldShowD1Nudge()) el.classList.remove("hidden");
-    else el.classList.add("hidden");
+    if (G.shouldShowD1Nudge()) $("#d1-nudge").classList.remove("hidden");
+    else $("#d1-nudge").classList.add("hidden");
+  }
+
+  function hideStreakTeach() {
+    $("#d3-ember-nudge").classList.add("hidden");
+  }
+
+  function maybeShowStreakTeach() {
+    const d1Open = !$("#d1-nudge").classList.contains("hidden");
+    if (!d1Open && G.shouldShowStreakTeach()) $("#d3-ember-nudge").classList.remove("hidden");
+    else $("#d3-ember-nudge").classList.add("hidden");
   }
 
   function showDelight(mealName) {
@@ -420,8 +456,28 @@
       hideD1Nudge();
       haptic("light");
     });
+    $("#d3-ember-ok").addEventListener("click", () => {
+      G.markStreakEmberSeen();
+      hideStreakTeach();
+      showToast("ОГОНЁК", "Пусть горит сколько удобно.");
+      haptic("success");
+    });
+    $("#streak-ember").addEventListener("click", () => {
+      const n = G.state.streak || 0;
+      showToast(
+        n > 0 ? `СЕРИЯ ${n}` : "ОГОНЁК СПИТ",
+        n > 0 ? "Приятно возвращаться — без долга и стыда." : "Занеси день и закрой открытку — огонёк зажжётся."
+      );
+      haptic("light");
+    });
     $("#btn-next-day").addEventListener("click", () => {
       G.nextDay();
+      showScreen("home");
+      haptic("light");
+    });
+    $("#btn-resolve-brief").addEventListener("click", () => {
+      G.nextDay();
+      showToast("УТРО", "Краткий итог принят. База дышит.");
       showScreen("home");
       haptic("light");
     });

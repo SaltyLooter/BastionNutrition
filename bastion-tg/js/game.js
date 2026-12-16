@@ -85,6 +85,7 @@
         normsChosen: false,
         resolveIntroSeen: false,
         d1NudgeDismissed: false,
+        streakEmberSeen: false,
       },
     };
   }
@@ -97,6 +98,7 @@
         normsChosen: false,
         resolveIntroSeen: false,
         d1NudgeDismissed: false,
+        streakEmberSeen: false,
       },
       data.onboarding || {}
     );
@@ -287,6 +289,24 @@
     );
   }
 
+  function markStreakEmberSeen() {
+    state.onboarding.streakEmberSeen = true;
+    save();
+  }
+
+  function shouldShowStreakTeach() {
+    const ob = state.onboarding || {};
+    return !!ob.done && !ob.streakEmberSeen && state.streak >= 2;
+  }
+
+  function emberLevel() {
+    const n = state.streak || 0;
+    if (n >= 7) return 3;
+    if (n >= 3) return 2;
+    if (n >= 1) return 1;
+    return 0;
+  }
+
   function unlockBadges() {
     const unlocked = [];
     [3, 7].forEach((n) => {
@@ -468,6 +488,9 @@
     markResolveIntroSeen,
     dismissD1Nudge,
     shouldShowD1Nudge,
+    markStreakEmberSeen,
+    shouldShowStreakTeach,
+    emberLevel,
     fatBandLabel,
     get state() { return state; },
   };

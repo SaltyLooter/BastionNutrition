@@ -84,6 +84,10 @@
   <section class="screen active" data-screen="home">
     <header class="top">
       <div class="logo">БАСТИОН</div>
+      <button class="ember" id="streak-ember" type="button" aria-label="Серия дней" data-level="0">
+        <span class="ember-flame" aria-hidden="true"></span>
+        <span class="ember-n" id="ember-n">0</span>
+      </button>
       <div class="day" id="day-label">День 1</div>
     </header>
     <div class="res" id="res-bar"></div>
@@ -119,6 +123,15 @@
       <p>Две поставки — день уже можно закрыть. Это уютный итог, не проверка и не стыд.</p>
       <button class="btn-main" id="d1-nudge-go" type="button">ОТКРЫТЬ ИТОГ<small>Night Resolve</small></button>
       <button class="btn-quiet" id="d1-nudge-later" type="button">Позже</button>
+    </div>
+  </div>
+
+  <!-- D3: streak ember teach -->
+  <div id="d3-ember-nudge" class="nudge hidden" role="dialog" aria-labelledby="d3-ember-title">
+    <div class="nudge-card">
+      <h3 id="d3-ember-title">Огонёк серии</h3>
+      <p>Тебе приятно возвращаться — и базе тоже. Это не правило и не долг, просто тёплый след честных дней.</p>
+      <button class="btn-main" id="d3-ember-ok" type="button">ПУСТЬ ГОРИТ<small>без стены правил</small></button>
     </div>
   </div>
 
@@ -213,12 +226,13 @@
         <h3 id="resolve-title">День снабжения</h3>
         <div class="band safe" id="resolve-band">Чисто</div>
         <div class="chips" id="resolve-badges"></div>
-        <div id="resolve-rows"></div>
+        <div id="resolve-rows" class="resolve-rows"></div>
       </div>
       <p class="lead" id="resolve-lore"></p>
     </div>
     <div class="dock">
       <button class="btn-main" id="btn-next-day" type="button">ДАЛЬШЕ<small>новое утро</small></button>
+      <button class="btn-quiet" id="btn-resolve-brief" type="button">Краткий итог · сразу утро</button>
     </div>
   </section>
 
