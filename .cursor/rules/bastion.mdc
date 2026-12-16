@@ -35,5 +35,6 @@ Habit-first КБЖУ city-builder survival. Goal: pleasant honest logging with c
 
 ## Near-term priority
 
-Ship `bastion-tg/` loop on HTTPS + BotFather → playtest week-1 → D0–D5/D7 onboarding (D6 social deferred) → sinks after HQ3 (done). Defer clans, photo-AI, raids.
+Ship `bastion-tg/` loop on HTTPS + BotFather → playtest week-1 → D0–D7 onboarding → sinks after HQ3 (done). Defer clans-as-ladder, photo-AI, raids.
+- **TG-social north:** postcard share (Phase A, in Mini App) → fireteam presence (Phase B, bot+Worker) → caravans/clans later. Never share КБЖУ/weight. See `docs/adr-001-tg-fireteam-backend.md` + Notion `01.6`.
 - **Later backlog:** invent a short **скверна scrubber mini-game** (delight cleanup, zero shame) — after week-1 sinks; tracked in Notion `05 — Open Questions & Balance Backlog`.
