@@ -68,6 +68,26 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
   }
 
+  function pulseBaseDelight() {
+    const stage = document.querySelector(".stage");
+    const flash = $("#stage-flash");
+    const log = $("#log-card");
+    const hq = document.querySelector(".pin.hq");
+    stage?.classList.remove("delight-pulse");
+    flash?.classList.remove("show");
+    void stage?.offsetWidth;
+    stage?.classList.add("delight-pulse");
+    flash?.classList.add("show");
+    log?.classList.add("hot");
+    hq?.classList.add("pin-spark");
+    setTimeout(() => {
+      stage?.classList.remove("delight-pulse");
+      flash?.classList.remove("show");
+      log?.classList.remove("hot");
+      hq?.classList.remove("pin-spark");
+    }, 1400);
+  }
+
   function showScreen(name) {
     $all(".screen").forEach((s) => s.classList.toggle("active", s.dataset.screen === name));
     syncBackButton(name);
@@ -141,7 +161,6 @@
     $("#day-label").textContent = `День ${s.day} · ${s.calendarDay} · ядро ${s.hqLevel}`;
     $("#hq-label").textContent = `Ядро ${s.hqLevel}`;
     $("#log-card").textContent = `Бортжурнал: ${s.log}`;
-    $("#log-card").classList.toggle("hot", false);
     document.querySelector(".stage")?.classList.toggle("has-garden", !!s.owned.moss_garden);
     $("#pin-fabricator")?.classList.toggle("hidden", !s.owned.fabricator);
     $("#pin-foundry")?.classList.toggle("hidden", !s.owned.foundry);
@@ -159,6 +178,20 @@
       $("#meals-hint").textContent = `Сегодня поставок: ${s.mealsToday} · ещё лог — и можно открытку`;
     } else {
       $("#meals-hint").textContent = `Сегодня (${s.calendarDay}) поставок: ${s.mealsToday} · потом «Итог дня»`;
+    }
+
+    const homeGoal = $("#home-alloy-goal");
+    const goal = G.nextAlloyGoal();
+    if (homeGoal) {
+      if (goal && !needsOnboarding()) {
+        const have = Math.round(s.alloy);
+        homeGoal.classList.remove("hidden");
+        homeGoal.textContent = have >= goal.cost
+          ? `Сплав: можно «${goal.name}»`
+          : `Сплав ${have} / ${goal.cost} → ${goal.name}`;
+      } else {
+        homeGoal.classList.add("hidden");
+      }
     }
 
     const resolveBtn = $("#btn-resolve");
@@ -729,6 +762,7 @@
       haptic("success");
       renderMeals();
       showScreen("home");
+      pulseBaseDelight();
     });
 
     $all("[data-back]").forEach((b) => {
