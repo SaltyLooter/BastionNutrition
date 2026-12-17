@@ -639,13 +639,23 @@
 
   async function bootFireteamApi() {
     if (!Api?.enabled()) {
+      fireteamCache = null;
       renderFireteam();
       return;
     }
     try {
-      await Api.session(tg?.initData || "");
+      const sess = await Api.session(tg?.initData || "");
+      if (Api.isPreview?.() && sess.ok) {
+        // quiet once per session
+        try {
+          if (!sessionStorage.getItem("bastion_ft_preview_toast")) {
+            sessionStorage.setItem("bastion_ft_preview_toast", "1");
+            showToast("ОГНЕВАЯ", "Превью группы (без сервера). Выкл. в «О игре».");
+          }
+        } catch (_) { /* ignore */ }
+      }
       const param = S?.readStartParam() || "";
-      if (/^ft_/i.test(param) || /^inv_/i.test(param)) {
+      if (!Api.isPreview?.() && (/^ft_/i.test(param) || /^inv_/i.test(param))) {
         const joined = await Api.join(param);
         if (joined.ok) {
           showToast("ОГНЕВАЯ", "Ты в группе. Без рейтингов и без цифр еды.");
@@ -1037,6 +1047,22 @@
       showToast("НОРМЫ", "Пресет 2000 / Б120 / Ж70 / У220 — ориентир, не оценка.");
       haptic("success");
       refresh();
+    });
+    $("#btn-ft-preview")?.addEventListener("click", () => {
+      try {
+        const on = localStorage.getItem("bastion_ft_preview") === "1";
+        if (on) localStorage.removeItem("bastion_ft_preview");
+        else localStorage.setItem("bastion_ft_preview", "1");
+        showToast(
+          "ОГНЕВАЯ",
+          on ? "Превью выкл." : "Превью вкл. — фейковые друзья на home, без сервера."
+        );
+      } catch (_) {
+        showToast("ОГНЕВАЯ", "localStorage недоступен.");
+      }
+      haptic("light");
+      bootFireteamApi();
+      showScreen("home");
     });
     $("#btn-reset-save").addEventListener("click", () => {
       const ok = window.confirm("Сбросить локальный прогресс БАСТИОН? Онбординг начнётся снова.");

@@ -1,3 +1,6 @@
 # Copy to .dev.vars (gitignored) for `wrangler dev`
 BOT_TOKEN=123456:replace-with-BotFather-token
 SESSION_SECRET=dev-session-secret-change-me
+MOCK_DB=1
+# Local-only fake auth (never in production):
+DEV_FAKE_AUTH=1

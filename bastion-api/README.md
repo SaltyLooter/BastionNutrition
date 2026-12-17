@@ -9,12 +9,15 @@ Spec: [`docs/adr-001-tg-fireteam-backend.md`](../docs/adr-001-tg-fireteam-backen
 ```bash
 cd bastion-api
 npm install
-npm run db:create          # copy database_id into wrangler.toml [[d1_databases]]
+cp .dev.vars.example .dev.vars   # MOCK_DB=1 + DEV_FAKE_AUTH for local
+npx wrangler login
+npm run db:create                # then paste database_id into wrangler.toml
 npm run db:migrate:local
-wrangler secret put BOT_TOKEN
-# optional: wrangler secret put SESSION_SECRET
+# for remote: wrangler secret put BOT_TOKEN
 npm run dev
 ```
+
+Without Cloudflare login you can still run with **MOCK_DB=1** (in-memory) after `wrangler login` is optional for pure local — if `wrangler dev` needs auth, use preview in Mini App instead (`?ft_preview=1`).
 
 ## Routes
 

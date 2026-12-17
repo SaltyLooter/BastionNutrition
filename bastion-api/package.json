@@ -2,6 +2,7 @@
   "name": "bastion-api",
   "private": true,
   "version": "0.1.0",
+  "type": "module",
   "description": "BASTION Phase B fireteam API — Cloudflare Worker + D1",
   "scripts": {
     "dev": "wrangler dev",
