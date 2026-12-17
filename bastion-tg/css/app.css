@@ -361,6 +361,14 @@ body.app {
   background-image: none;
   background: linear-gradient(160deg, #c5d9a8, #7f9b6a);
 }
+.pin.cargo .sprite {
+  background-image: none;
+  background: linear-gradient(160deg, #e4d5c2, #a89278);
+}
+.pin.repair .sprite {
+  background-image: none;
+  background: linear-gradient(160deg, #d7e4ef, #7fa0b8);
+}
 .stage.has-garden .stage-veil {
   background: linear-gradient(180deg, transparent 30%, rgba(127, 155, 106, 0.22) 70%, var(--bg) 100%);
 }

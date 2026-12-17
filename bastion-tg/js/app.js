@@ -42,6 +42,13 @@
       if (active && active !== "home" && active !== "resolve") showScreen("home");
       else tg.close?.();
     });
+    // Bind once — syncMainButtonHome only shows/hides/text
+    tg.MainButton?.onClick(() => {
+      if (needsOnboarding() || G.state.dayClosed) return;
+      renderMeals();
+      showScreen("log");
+      haptic("light");
+    });
   }
 
   function syncBackButton(screen) {
@@ -107,11 +114,6 @@
     tg.MainButton.color = "#c9843a";
     tg.MainButton.textColor = "#2a1a0c";
     tg.MainButton.show();
-    tg.MainButton.onClick(() => {
-      renderMeals();
-      showScreen("log");
-      haptic("light");
-    });
   }
 
   function renderRes() {
@@ -178,6 +180,8 @@
     $("#pin-fabricator")?.classList.toggle("hidden", !s.owned.fabricator);
     $("#pin-foundry")?.classList.toggle("hidden", !s.owned.foundry);
     $("#pin-garden")?.classList.toggle("hidden", !s.owned.moss_garden);
+    $("#pin-cargo")?.classList.toggle("hidden", !s.owned.cargo_bay);
+    $("#pin-repair")?.classList.toggle("hidden", !s.owned.repair_dock);
     document.querySelector(".pin.scrubber")?.classList.toggle("pin-hot", G.scrubberHot() && !s.scrubbedToday);
     renderEmber();
 
@@ -980,10 +984,16 @@
     const param = S.readStartParam();
     if (!param) return;
     // Phase A: acknowledge deep link only; Phase B will join fireteam via API.
-    if (/^ft_/i.test(param) || param === "fire" || /^pc_/i.test(param)) {
-      G.state.log = "Кто-то махнул открыткой из Telegram. Огневая группа — скоро; пока можно просто логировать.";
-      G.save();
-    }
+    if (!/^ft_/i.test(param) && param !== "fire" && !/^pc_/i.test(param)) return;
+    G.state.log = "Кто-то махнул открыткой из Telegram. Пока соло-база — можно просто логировать.";
+    G.save();
+    try {
+      const key = `bastion_invite_toast_${param}`;
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        showToast("ПРИВЕТ", "Открытка дошла. Группа появится позже — без рейтингов.");
+      }
+    } catch (_) { /* sessionStorage optional */ }
   }
 
   function boot() {
