@@ -30,6 +30,7 @@
     repair_dock: 35,
     moss_garden: 40,
     scrub_shift: 20,
+    ruin_lamp: 10,
   };
   const SCRUB_SHIFT_CORR = 18;
   // Free delight scrubber play: small corr trim, not a paid sink replacement
@@ -242,11 +243,18 @@
 
   function nextAlloyGoal() {
     const ups = availableUpgrades().filter((u) => !u.repeatable);
-    if (!ups.length) return null;
-    // Week-1 north: highlight HQ upgrade when available, else cheapest permanent
-    const hq = ups.find((u) => u.id === "hq2" || u.id === "hq3");
-    if (hq) return hq;
-    return ups.slice().sort((a, b) => a.cost - b.cost)[0];
+    if (ups.length) {
+      // Week-1 north: highlight HQ upgrade when available, else cheapest permanent
+      const hq = ups.find((u) => u.id === "hq2" || u.id === "hq3");
+      if (hq) return hq;
+      return ups.slice().sort((a, b) => a.cost - b.cost)[0];
+    }
+    // Post-HQ3 soft sinks so home meter doesn't die
+    const soft = availableUpgrades().filter((u) => u.repeatable);
+    if (!soft.length) return null;
+    const scrub = soft.find((u) => u.id === "scrub_shift");
+    if (scrub) return scrub;
+    return soft.slice().sort((a, b) => a.cost - b.cost)[0];
   }
 
   function availableUpgrades() {
@@ -276,6 +284,13 @@
           repeatable: true,
         });
       }
+      out.push({
+        id: "ruin_lamp",
+        name: "Лампа в руинах",
+        desc: "Косметика · тёплый свет, без долга",
+        cost: COSTS.ruin_lamp,
+        repeatable: true,
+      });
     }
     return out;
   }
@@ -294,6 +309,11 @@
     if (id === "scrub_shift") {
       state.corr = Math.max(0, state.corr - SCRUB_SHIFT_CORR);
       state.log = "Очистители отработали смену. Скверна ушла в контейнеры — это материал, не вина.";
+      save();
+      return true;
+    }
+    if (id === "ruin_lamp") {
+      state.log = "Лампа зажглась в тёплых руинах. Просто уют — без задания.";
       save();
       return true;
     }
@@ -672,7 +692,17 @@
     return hadAuto;
   }
 
+  function applySaveData(data) {
+    const base = freshState();
+    state = Object.assign(base, data, {
+      onboarding: migrateOnboarding(data),
+      owned: Object.assign({}, base.owned, data.owned || {}),
+      ui: Object.assign({}, base.ui, data.ui || {}),
+    });
+  }
+
   function save() {
+    state.savedAt = Date.now();
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (_) { /* ignore quota */ }
@@ -687,16 +717,45 @@
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
-      const data = JSON.parse(raw);
-      const base = freshState();
-      state = Object.assign(base, data, {
-        onboarding: migrateOnboarding(data),
-        owned: Object.assign({}, base.owned, data.owned || {}),
-        ui: Object.assign({}, base.ui, data.ui || {}),
-      });
+      applySaveData(JSON.parse(raw));
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  /** Prefer CloudStorage when newer or when local is empty progress. Async TG callback. */
+  function loadCloud(done) {
+    const cs = global.Telegram?.WebApp?.CloudStorage;
+    if (!cs?.getItem) {
+      done?.(false);
+      return;
+    }
+    try {
+      cs.getItem(SAVE_KEY, (err, value) => {
+        if (err || !value) {
+          done?.(false);
+          return;
+        }
+        try {
+          const data = JSON.parse(value);
+          const cloudAt = Number(data.savedAt) || 0;
+          const localAt = Number(state.savedAt) || 0;
+          const localThin = !state.onboarding?.done && state.day <= 1 && !state.alloy && state.mealsToday === 0;
+          const cloudRich = !!(data.onboarding?.done || data.day > 1 || (data.alloy || 0) > 0);
+          if (cloudAt > localAt || (localThin && cloudRich)) {
+            applySaveData(data);
+            try {
+              localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (_) { /* ignore */ }
+            done?.(true);
+            return;
+          }
+        } catch (_) { /* ignore */ }
+        done?.(false);
+      });
+    } catch (_) {
+      done?.(false);
     }
   }
 
@@ -735,6 +794,7 @@
     nextAlloyGoal,
     buyUpgrade,
     load,
+    loadCloud,
     save,
     reset,
     snapshot,

@@ -17,6 +17,7 @@
   --moss: #7f9b6a;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tg-mainbutton: 0px;
   --tg-vh: var(--tg-viewport-stable-height, 100vh);
 }
 
@@ -133,8 +134,14 @@ body.app {
 .diary-day { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .diary-macros { margin-top: 4px; font-size: 13px; color: var(--amber); font-weight: 600; }
 .diary-note { margin-top: 4px; font-size: 13px; color: var(--muted); line-height: 1.4; }
-.diary-fav {
+.diary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
+}
+.diary-fav {
+  margin-top: 0;
   padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -142,6 +149,9 @@ body.app {
   color: var(--amber);
   font-size: 12px;
   font-weight: 600;
+}
+.diary-fav:disabled {
+  opacity: 0.45;
 }
 
 .res {
@@ -455,12 +465,15 @@ body.app {
 }
 
 .dock {
-  padding: 10px 12px calc(12px + var(--safe-bottom));
+  padding: 10px 12px calc(12px + var(--safe-bottom) + var(--tg-mainbutton));
   background: rgba(255, 248, 240, 0.96);
   border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+#btn-supply.tg-dup-hide {
+  display: none;
 }
 .hint {
   text-align: center;

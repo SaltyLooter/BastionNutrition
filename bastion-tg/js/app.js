@@ -17,6 +17,20 @@
     return !G.state.onboarding?.done;
   }
 
+  function syncSafeArea() {
+    if (!tg) return;
+    document.documentElement.style.setProperty("--tg-vh", (tg.viewportStableHeight || window.innerHeight) + "px");
+    const inset = tg.contentSafeAreaInset || tg.safeAreaInset;
+    if (inset) {
+      if (inset.top != null) {
+        document.documentElement.style.setProperty("--safe-top", `${inset.top}px`);
+      }
+      if (inset.bottom != null) {
+        document.documentElement.style.setProperty("--safe-bottom", `${inset.bottom}px`);
+      }
+    }
+  }
+
   function initTelegram() {
     if (!tg) return;
     tg.ready();
@@ -25,10 +39,10 @@
     tg.setHeaderColor?.("#e7dccf");
     tg.setBackgroundColor?.("#f3ebe0");
     tg.disableVerticalSwipes?.();
-    document.documentElement.style.setProperty("--tg-vh", (tg.viewportStableHeight || window.innerHeight) + "px");
-    tg.onEvent?.("viewportChanged", () => {
-      document.documentElement.style.setProperty("--tg-vh", (tg.viewportStableHeight || window.innerHeight) + "px");
-    });
+    syncSafeArea();
+    tg.onEvent?.("viewportChanged", () => syncSafeArea());
+    tg.onEvent?.("safeAreaChanged", () => syncSafeArea());
+    tg.onEvent?.("contentSafeAreaChanged", () => syncSafeArea());
     tg.BackButton?.onClick(() => {
       const active = document.querySelector(".screen.active")?.dataset.screen;
       if (active === "ob-disclaimer" || active === "ob-norms" || active === "ob-first" || active === "ob-delight") {
@@ -104,16 +118,25 @@
   }
 
   function syncMainButtonHome() {
-    if (!tg?.MainButton) return;
+    const supply = $("#btn-supply");
+    if (!tg?.MainButton) {
+      supply?.classList.remove("tg-dup-hide");
+      document.documentElement.style.setProperty("--tg-mainbutton", "0px");
+      return;
+    }
     const s = G.state;
     if (s.dayClosed || needsOnboarding()) {
       tg.MainButton.hide();
+      supply?.classList.remove("tg-dup-hide");
+      document.documentElement.style.setProperty("--tg-mainbutton", "0px");
       return;
     }
     tg.MainButton.setText("ПОСТАВКА");
     tg.MainButton.color = "#c9843a";
     tg.MainButton.textColor = "#2a1a0c";
     tg.MainButton.show();
+    supply?.classList.add("tg-dup-hide");
+    document.documentElement.style.setProperty("--tg-mainbutton", "56px");
   }
 
   function renderRes() {
@@ -233,6 +256,17 @@
         ? `Титулы: ${titles.join(" · ")}`
         : "Титулы: пока нет — появятся от недели на посту и дальше.";
     }
+    $("#about-norms-later")?.classList.toggle(
+      "hidden",
+      s.onboarding?.normsMode !== "later"
+    );
+    const homeNorms = $("#btn-home-norms");
+    if (homeNorms) {
+      homeNorms.classList.toggle(
+        "hidden",
+        needsOnboarding() || s.onboarding?.normsMode !== "later"
+      );
+    }
 
     const resolveBtn = $("#btn-resolve");
     resolveBtn.disabled = !canResolve;
@@ -272,7 +306,10 @@
         </div>
         <div class="diary-macros">${G.macrosLine(e)}</div>
         <div class="diary-note">${e.note || ""}</div>
-        <button class="diary-fav" type="button" data-diary-fav="${i}">${on ? "★ В избранном" : "☆ В избранное"}</button>
+        <div class="diary-actions">
+          <button class="diary-fav" type="button" data-diary-fav="${i}">${on ? "★ В избранном" : "☆ В избранное"}</button>
+          <button class="diary-fav diary-repeat" type="button" data-diary-repeat="${i}" ${s.dayClosed ? "disabled" : ""}>Ещё раз</button>
+        </div>
       </div>`;
     }).join("");
     $all("[data-diary-fav]").forEach((btn) => {
@@ -284,6 +321,24 @@
         haptic("light");
         renderDiary();
         renderMeals();
+      });
+    });
+    $all("[data-diary-repeat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (G.state.dayClosed) return;
+        const entry = list[Number(btn.dataset.diaryRepeat)];
+        if (!entry) return;
+        openConfirm({
+          name: entry.name,
+          blurb: entry.blurb || "Повтор из дневника",
+          kcal: entry.kcal,
+          protein: entry.protein,
+          fat: entry.fat,
+          carb: entry.carb,
+          note: entry.note || "Поставка принята.",
+          tag: entry.tag || "повтор",
+          treat: !!entry.treat,
+        }, "diary");
       });
     });
   }
@@ -454,7 +509,7 @@
 
     const ups = G.availableUpgrades();
     const emptyLead = s.hqLevel >= 3
-      ? "Постоянные слоты заняты. Если есть скверна — доступна смена очистителей."
+      ? "Постоянные слоты заняты. Можно лампу в руинах или смену очистителей при скверне."
       : "Пока всё построено на этом этапе.";
     $("#upgrade-list").innerHTML = ups.length ? ups.map((u) => `
       <button class="upgrade-btn ${u.repeatable ? "upgrade-soft" : ""}" type="button" data-up="${u.id}" ${s.alloy < u.cost ? "disabled" : ""}>
@@ -469,6 +524,9 @@
           haptic("success");
           if (id === "scrub_shift") {
             showToast("ОЧИСТКА", "Смена отработала. Скверна — материал, не вина.");
+            showScreen("home");
+          } else if (id === "ruin_lamp") {
+            showToast("УЮТ", "Лампа в руинах. Просто светло и тепло.");
             showScreen("home");
           } else {
             showToast("УЛУЧШЕНИЕ", "Установлено на базе.");
@@ -764,6 +822,7 @@
       if (back) back.dataset.back = "home";
       renderMeals();
       showScreen("log");
+      haptic("light");
     });
     $("#btn-repeat").addEventListener("click", () => {
       if (!G.state.lastMeal || G.state.dayClosed) return;
@@ -775,12 +834,19 @@
       if (!G.state.onboarding?.baseTeachDone) G.markBaseTeachSeen();
       hideBaseTeach();
       showScreen("base");
+      haptic("light");
     });
     $("#btn-diary").addEventListener("click", () => {
       if (needsOnboarding()) return;
       renderDiary();
       showScreen("diary");
       haptic("light");
+    });
+    $("#btn-home-norms")?.addEventListener("click", () => {
+      G.chooseNorms("preset");
+      showToast("НОРМЫ", "Пресет 2000 / Б120 / Ж70 / У220 — ориентир, не оценка.");
+      haptic("success");
+      refresh();
     });
     $("#home-alloy-goal").addEventListener("click", () => {
       if (needsOnboarding()) return;
@@ -853,7 +919,16 @@
     $("#btn-share-postcard").addEventListener("click", () => {
       sharePostcard(lastResolveCard || G.state.lastPostcard);
     });
-    $("#btn-about").addEventListener("click", () => showScreen("about"));
+    $("#btn-about").addEventListener("click", () => {
+      showScreen("about");
+      haptic("light");
+    });
+    $("#btn-accept-norms")?.addEventListener("click", () => {
+      G.chooseNorms("preset");
+      showToast("НОРМЫ", "Пресет 2000 / Б120 / Ж70 / У220 — ориентир, не оценка.");
+      haptic("success");
+      refresh();
+    });
     $("#btn-reset-save").addEventListener("click", () => {
       const ok = window.confirm("Сбросить локальный прогресс БАСТИОН? Онбординг начнётся снова.");
       if (!ok) return;
@@ -867,6 +942,7 @@
     $("#btn-resolve").addEventListener("click", () => {
       const card = G.resolveDay();
       presentResolve(card);
+      haptic("light");
     });
     $("#d1-nudge-go").addEventListener("click", () => {
       hideD1Nudge();
@@ -999,18 +1075,35 @@
   function boot() {
     initTelegram();
     G.load();
-    noteIncomingInvite();
-    G.syncCalendar();
-    renderMeals();
     wire();
+    renderMeals();
     refresh();
 
-    if (needsOnboarding()) {
-      startOnboarding();
-      return;
-    }
+    let settled = false;
+    const settle = (hydrated) => {
+      if (settled) return;
+      settled = true;
+      noteIncomingInvite();
+      G.syncCalendar();
+      renderMeals();
+      refresh();
+      if (needsOnboarding()) {
+        startOnboarding();
+        return;
+      }
+      $("#boot").classList.remove("hidden");
+      showScreen("home");
+      if (hydrated) {
+        showToast("СЕЙВ", "Подтянули прогресс из Telegram Cloud.");
+      }
+    };
 
-    $("#boot").classList.remove("hidden");
+    if (tg?.CloudStorage?.getItem && G.loadCloud) {
+      G.loadCloud((ok) => settle(!!ok));
+      setTimeout(() => settle(false), 900);
+    } else {
+      settle(false);
+    }
   }
 
   boot();

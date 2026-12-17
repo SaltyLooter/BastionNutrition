@@ -117,6 +117,7 @@
       <button class="btn-main" id="btn-supply" type="button">ПОСТАВКА<small>занести приём пищи</small></button>
       <button class="btn-repeat hidden" id="btn-repeat" type="button">Повторить</button>
       <button class="btn-quiet hidden" id="btn-home-share" type="button">Открытка другу</button>
+      <button class="btn-quiet hidden" id="btn-home-norms" type="button">Подтвердить норму дня</button>
       <div class="hint title-chip hidden" id="home-titles"></div>
       <div class="btn-row">
         <button class="btn-quiet" id="btn-base" type="button">База</button>
@@ -238,9 +239,13 @@
       <div class="card">
         <p class="ob-legal">Лог КБЖУ кормит крепость. Честные цифры без стыда и рейтингов. По здоровью — к специалисту.</p>
         <p class="lead" style="margin-top:10px;margin-bottom:0">Норма дня: 2000 / Б120 / Ж70 / У220.</p>
+        <div id="about-norms-later" class="hidden" style="margin-top:10px">
+          <p class="lead" style="margin-bottom:8px">Ты выбрал «настрою потом» — пресет уже в силе, можно просто подтвердить.</p>
+          <button class="btn-quiet" id="btn-accept-norms" type="button">Принять пресет</button>
+        </div>
         <p class="lead" id="about-titles" style="margin-top:10px;margin-bottom:0">Титулы: пока нет</p>
       </div>
-      <p class="lead" style="margin-top:14px">Playtest: сброс локального сейва (онбординг начнётся заново).</p>
+      <p class="lead" style="margin-top:14px">Playtest: сброс сейва (localStorage + Telegram Cloud, если есть). Онбординг начнётся заново.</p>
       <button class="btn-quiet" id="btn-reset-save" type="button">Сбросить прогресс</button>
     </div>
     <div class="dock">
