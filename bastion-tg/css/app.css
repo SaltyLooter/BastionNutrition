@@ -463,6 +463,51 @@ body.app {
   width: 100%;
   margin-bottom: 8px;
 }
+.fireteam-panel {
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 248, 240, 0.9);
+  border: 1px solid rgba(61, 158, 150, 0.28);
+}
+.fireteam-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.fireteam-head strong {
+  font-size: 13px;
+  color: var(--text);
+}
+.fireteam-invite {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.fireteam-members {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fireteam-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.fireteam-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.fireteam-status {
+  color: var(--muted);
+}
+.fireteam-status.on {
+  color: #2f6f68;
+}
 
 .dock {
   padding: 10px 12px calc(12px + var(--safe-bottom) + var(--tg-mainbutton));

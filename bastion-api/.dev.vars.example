@@ -1,0 +1,3 @@
+# Copy to .dev.vars (gitignored) for `wrangler dev`
+BOT_TOKEN=123456:replace-with-BotFather-token
+SESSION_SECRET=dev-session-secret-change-me

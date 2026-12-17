@@ -10,6 +10,7 @@
   let awaitingFirstDelight = false;
   let resolveBrief = false;
   let lastResolveCard = null;
+  let fireteamCache = null; // { fireteam, members } | null
 
   function $(sel) { return document.querySelector(sel); }
   function $all(sel) { return [...document.querySelectorAll(sel)]; }
@@ -251,6 +252,7 @@
         titleChip.classList.add("hidden");
       }
     }
+    renderFireteam();
     const aboutTitles = $("#about-titles");
     if (aboutTitles) {
       aboutTitles.textContent = titles.length
@@ -585,8 +587,61 @@
     } catch (_) { /* presence is best-effort */ }
   }
 
-  async function bootFireteamApi() {
+  function memberStatus(m) {
+    if (m.dayClosed) return { text: "день закрыт", on: true };
+    if (m.loggedToday) return { text: "поставка есть", on: true };
+    return { text: "пока тихо", on: false };
+  }
+
+  function renderFireteam() {
+    const panel = $("#fireteam-panel");
+    if (!panel) return;
+    if (!Api?.enabled() || needsOnboarding()) {
+      panel.classList.add("hidden");
+      return;
+    }
+    panel.classList.remove("hidden");
+    const box = $("#fireteam-members");
+    const hint = $("#fireteam-hint");
+    const members = fireteamCache?.members || [];
+    if (!members.length) {
+      box.innerHTML = `<p class="hint" style="margin:0;text-align:left">Пока соло. Позови 1–4 друга — без рейтингов.</p>`;
+      if (hint) hint.textContent = "Только присутствие — без цифр еды.";
+      return;
+    }
+    box.innerHTML = members.map((m) => {
+      const st = memberStatus(m);
+      const you = m.tgId === S?.readTgUser()?.id;
+      const name = you ? `${m.displayName || "Ты"} · ты` : (m.displayName || m.username || "Командир");
+      return `<div class="fireteam-row">
+        <span class="fireteam-name">${name}</span>
+        <span class="fireteam-status ${st.on ? "on" : ""}">${st.text}</span>
+      </div>`;
+    }).join("");
+    if (hint) {
+      hint.textContent = `${members.length} / 5 · только огонёк присутствия`;
+    }
+  }
+
+  async function refreshFireteam() {
     if (!Api?.enabled()) return;
+    try {
+      const res = await Api.getFireteam();
+      if (res.ok) {
+        fireteamCache = {
+          fireteam: res.data?.fireteam || null,
+          members: res.data?.members || [],
+        };
+      }
+    } catch (_) { /* ignore */ }
+    renderFireteam();
+  }
+
+  async function bootFireteamApi() {
+    if (!Api?.enabled()) {
+      renderFireteam();
+      return;
+    }
     try {
       await Api.session(tg?.initData || "");
       const param = S?.readStartParam() || "";
@@ -594,10 +649,17 @@
         const joined = await Api.join(param);
         if (joined.ok) {
           showToast("ОГНЕВАЯ", "Ты в группе. Без рейтингов и без цифр еды.");
+          fireteamCache = {
+            fireteam: { id: joined.data?.fireteamId },
+            members: joined.data?.members || [],
+          };
         }
       }
       await syncPresence({ logged: G.state.mealsToday > 0, dayClosed: !!G.state.dayClosed });
-    } catch (_) { /* Phase B optional */ }
+      await refreshFireteam();
+    } catch (_) {
+      renderFireteam();
+    }
   }
 
   let scrubLeft = 0;
@@ -891,6 +953,9 @@
       showToast("НОРМЫ", "Пресет 2000 / Б120 / Ж70 / У220 — ориентир, не оценка.");
       haptic("success");
       refresh();
+    });
+    $("#btn-fireteam-invite")?.addEventListener("click", () => {
+      shareInvite();
     });
     $("#home-alloy-goal").addEventListener("click", () => {
       if (needsOnboarding()) return;
