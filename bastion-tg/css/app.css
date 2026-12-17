@@ -279,12 +279,63 @@ body.app {
 .pin.warehouse .sprite { background-position: 0% 50%; }
 .pin.hq .sprite { background-position: 50% 50%; transform: scale(1.06); }
 .pin.scrubber .sprite { background-position: 100% 50%; }
+.pin.scrubber {
+  cursor: pointer;
+}
 .pin.scrubber.pin-hot .sprite {
-  box-shadow: 0 0 0 2px rgba(196, 107, 138, 0.35), 0 8px 20px rgba(80, 60, 40, 0.12);
+  box-shadow: 0 0 0 2px rgba(61, 158, 150, 0.45), 0 8px 20px rgba(80, 60, 40, 0.12);
+  animation: scrub-pin-pulse 1.8s ease-in-out infinite;
 }
 .pin.scrubber.pin-hot .label {
-  border-color: rgba(196, 107, 138, 0.45);
-  color: #8a4560;
+  border-color: rgba(61, 158, 150, 0.5);
+  color: #2f6f68;
+}
+@keyframes scrub-pin-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.scrub-play .scrub-play-card {
+  max-width: 360px;
+}
+.scrub-play-lead {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.scrub-field {
+  position: relative;
+  height: 180px;
+  margin: 0 0 10px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(61, 158, 150, 0.18), transparent 55%),
+    radial-gradient(ellipse at 70% 70%, rgba(201, 168, 110, 0.22), transparent 50%),
+    linear-gradient(160deg, #f7f0e6, #e8dfd0);
+  border: 1px solid rgba(210, 194, 174, 0.8);
+  overflow: hidden;
+}
+.scrub-blob {
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50% 42% 55% 48%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 45%),
+    radial-gradient(circle at 50% 55%, rgba(90, 170, 160, 0.85), rgba(120, 90, 110, 0.55));
+  box-shadow: 0 6px 14px rgba(60, 80, 70, 0.2);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.25s ease;
+}
+.scrub-blob:active { transform: scale(0.92); }
+.scrub-blob.cleared {
+  opacity: 0;
+  transform: scale(1.35);
+  pointer-events: none;
+}
+.scrub-field.done {
+  box-shadow: inset 0 0 0 2px rgba(61, 158, 150, 0.35);
 }
 .scrub-card { position: relative; overflow: hidden; }
 .scrub-glow {

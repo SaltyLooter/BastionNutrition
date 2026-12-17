@@ -32,6 +32,8 @@
     scrub_shift: 20,
   };
   const SCRUB_SHIFT_CORR = 18;
+  // Free delight scrubber play: small corr trim, not a paid sink replacement
+  const SCRUB_PLAY_CORR = 3;
 
   // Safe copy bank (03 / Habit Pleasure) — no shame, no body talk
   const DELIGHT_LINES = [
@@ -104,6 +106,7 @@
       mealsToday: 0,
       dayClosed: false,
       contaminatedToday: false,
+      scrubbedToday: false,
       dayKcal: 0,
       dayProtein: 0,
       dayFat: 0,
@@ -410,6 +413,30 @@
     save();
   }
 
+  function scrubberHot() {
+    return !!state.contaminatedToday || (state.corr || 0) > 0;
+  }
+
+  function canPlayScrubber() {
+    return scrubberHot() && !state.scrubbedToday;
+  }
+
+  /** Short free delight clean — never shame, skip OK from UI. */
+  function completeScrubberPlay() {
+    if (!canPlayScrubber()) return null;
+    const before = state.corr || 0;
+    const trimmed = Math.min(SCRUB_PLAY_CORR, before);
+    state.corr = Math.max(0, before - trimmed);
+    state.contaminatedToday = false;
+    state.scrubbedToday = true;
+    if (!state.onboarding.scrubberSeen) state.onboarding.scrubberSeen = true;
+    state.log = trimmed > 0
+      ? "Крыло очистки вспыхнуло бирюзой. Скверна ушла в контейнеры — материал, не вина."
+      : "Крыло очистки сверкнуло. Уже чисто — просто приятно провести рукой.";
+    save();
+    return { trimmed, corr: state.corr };
+  }
+
   function shouldShowBaseTeach() {
     const ob = state.onboarding || {};
     return (
@@ -600,6 +627,7 @@
     state.mealsToday = 0;
     state.dayClosed = false;
     state.contaminatedToday = false;
+    state.scrubbedToday = false;
     state.dayKcal = 0;
     state.dayProtein = 0;
     state.dayFat = 0;
@@ -723,6 +751,9 @@
     shouldShowScrubTeach,
     markScrubTeachSeen,
     skipScrubTeach,
+    scrubberHot,
+    canPlayScrubber,
+    completeScrubberPlay,
     shouldShowBaseTeach,
     markBaseTeachSeen,
     skipBaseTeach,

@@ -178,7 +178,7 @@
     $("#pin-fabricator")?.classList.toggle("hidden", !s.owned.fabricator);
     $("#pin-foundry")?.classList.toggle("hidden", !s.owned.foundry);
     $("#pin-garden")?.classList.toggle("hidden", !s.owned.moss_garden);
-    document.querySelector(".pin.scrubber")?.classList.toggle("pin-hot", !!s.contaminatedToday || (s.corr || 0) > 0);
+    document.querySelector(".pin.scrubber")?.classList.toggle("pin-hot", G.scrubberHot() && !s.scrubbedToday);
     renderEmber();
 
     const canResolve = s.mealsToday > 0 && !s.dayClosed;
@@ -494,6 +494,80 @@
     haptic("light");
   }
 
+  let scrubLeft = 0;
+
+  function hideScrubPlay() {
+    $("#scrub-play")?.classList.add("hidden");
+    $("#scrub-field")?.classList.remove("done");
+  }
+
+  function finishScrubPlay() {
+    const field = $("#scrub-field");
+    field?.classList.add("done");
+    const result = G.completeScrubberPlay();
+    hideScrubPlay();
+    if (result && result.trimmed > 0) {
+      showToast("ОЧИСТКА", `−${result.trimmed} скверны · пакеты в контейнерах.`);
+    } else {
+      showToast("ОЧИСТКА", "Крыло сверкнуло — уже спокойно.");
+    }
+    haptic("success");
+    refresh();
+  }
+
+  function updateScrubHint() {
+    const hint = $("#scrub-play-hint");
+    if (!hint) return;
+    hint.textContent = scrubLeft > 0 ? `Осталось: ${scrubLeft}` : "Чисто. Спасибо.";
+  }
+
+  function openScrubPlay() {
+    if (needsOnboarding()) return;
+    if (!G.canPlayScrubber()) {
+      if (G.state.scrubbedToday) {
+        showToast("ОЧИСТКА", "Сегодня крыло уже спокойно. Завтра снова.");
+      } else {
+        showToast("ОЧИСТКА", "Сейчас тихо — угощение или скверна зажгут смену.");
+      }
+      haptic("light");
+      return;
+    }
+    const field = $("#scrub-field");
+    if (!field) return;
+    field.innerHTML = "";
+    field.classList.remove("done");
+    const spots = [
+      { left: "12%", top: "18%" },
+      { left: "58%", top: "22%" },
+      { left: "28%", top: "52%" },
+      { left: "64%", top: "58%" },
+      { left: "42%", top: "34%" },
+    ];
+    scrubLeft = spots.length;
+    spots.forEach((pos, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "scrub-blob";
+      btn.style.left = pos.left;
+      btn.style.top = pos.top;
+      btn.setAttribute("aria-label", `Пакет ${i + 1}`);
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("cleared")) return;
+        btn.classList.add("cleared");
+        scrubLeft = Math.max(0, scrubLeft - 1);
+        updateScrubHint();
+        haptic("light");
+        if (scrubLeft === 0) {
+          setTimeout(finishScrubPlay, 220);
+        }
+      });
+      field.appendChild(btn);
+    });
+    updateScrubHint();
+    $("#scrub-play")?.classList.remove("hidden");
+    haptic("light");
+  }
+
   function presentResolve(card, opts) {
     if (!card) return;
     lastResolveCard = card;
@@ -758,6 +832,19 @@
       showToast("БОРТЖУРНАЛ", "Ок. Соло тоже крепость.");
       haptic("light");
       maybeShowHomeNudges();
+    });
+    const scrubPin = $("#pin-scrubber");
+    scrubPin?.addEventListener("click", () => openScrubPlay());
+    scrubPin?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openScrubPlay();
+      }
+    });
+    $("#scrub-play-skip")?.addEventListener("click", () => {
+      hideScrubPlay();
+      showToast("ОЧИСТКА", "Можно вернуться, когда будет охота.");
+      haptic("light");
     });
     $("#btn-share-postcard").addEventListener("click", () => {
       sharePostcard(lastResolveCard || G.state.lastPostcard);

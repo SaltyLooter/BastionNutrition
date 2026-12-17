@@ -101,7 +101,7 @@
       <div class="pins" id="base-pins">
         <div class="pin warehouse"><div class="sprite"></div><div class="label">Склад</div></div>
         <div class="pin hq"><div class="sprite"></div><div class="label" id="hq-label">Ядро 1</div></div>
-        <div class="pin scrubber"><div class="sprite"></div><div class="label">Очистка</div></div>
+        <div class="pin scrubber" id="pin-scrubber" role="button" tabindex="0" aria-label="Очистка"><div class="sprite"></div><div class="label">Очистка</div></div>
         <div class="pin fabricator hidden" id="pin-fabricator"><div class="sprite"></div><div class="label">Фабрикатор</div></div>
         <div class="pin foundry hidden" id="pin-foundry"><div class="sprite"></div><div class="label">Плавильня</div></div>
         <div class="pin garden hidden" id="pin-garden"><div class="sprite"></div><div class="label">Сад мха</div></div>
@@ -181,6 +181,17 @@
       <p>В Telegram можно позвать друга уютной открыткой — без рейтингов и без цифр еды. Пропуск всегда ок.</p>
       <button class="btn-main" id="d6-social-invite" type="button">ПОЗВАТЬ<small>только fantasy-ссылка</small></button>
       <button class="btn-quiet" id="d6-social-skip" type="button">Пропустить</button>
+    </div>
+  </div>
+
+  <!-- Scrubber mini-game: tap residue packets (delight, zero shame) -->
+  <div id="scrub-play" class="nudge scrub-play hidden" role="dialog" aria-labelledby="scrub-play-title">
+    <div class="nudge-card scrub-play-card">
+      <h3 id="scrub-play-title">Крыло очистки</h3>
+      <p class="scrub-play-lead">Коснись пакетов со скверной — они уходят в контейнеры. Это игра, не оценка.</p>
+      <div class="scrub-field" id="scrub-field" aria-label="Пакеты скверны"></div>
+      <p class="hint" id="scrub-play-hint">Осталось: 0</p>
+      <button class="btn-quiet" id="scrub-play-skip" type="button">Закрыть</button>
     </div>
   </div>
 
