@@ -1,0 +1,11 @@
+name = "bastion-fireteam-api"
+pages_build_output_dir = "pages-dist"
+compatibility_date = "2024-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bastion-fireteam"
+database_id = "928901a4-273b-4f23-b5ca-52e6f7f60fbd"
+
+[vars]
+ALLOWED_ORIGINS = "https://saltylooter.github.io"

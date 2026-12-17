@@ -6,18 +6,25 @@ Spec: [`docs/adr-001-tg-fireteam-backend.md`](../docs/adr-001-tg-fireteam-backen
 
 ## Setup
 
+**Live (free):** `https://bastion-fireteam-api.pages.dev` — Pages Advanced Worker + D1 `bastion-fireteam`.
+
 ```bash
 cd bastion-api
 npm install
-cp .dev.vars.example .dev.vars   # MOCK_DB=1 + DEV_FAKE_AUTH for local
 npx wrangler login
-npm run db:create                # then paste database_id into wrangler.toml
-npm run db:migrate:local
-# for remote: wrangler secret put BOT_TOKEN
-npm run dev
+# one-time: create D1 + migrate (already done for production)
+# npm run db:create && npm run db:migrate:remote
+
+# Bot token (required for real TG sessions):
+npx wrangler pages secret put BOT_TOKEN --project-name=bastion-fireteam-api
+
+# Redeploy API after code changes:
+npx esbuild src/index.js --bundle --format=esm --outfile=pages-dist/_worker.js --platform=browser
+# use wrangler.pages.toml as config, or set bindings in dashboard
+npx wrangler pages deploy pages-dist --project-name=bastion-fireteam-api --commit-dirty=true
 ```
 
-Without Cloudflare login you can still run with **MOCK_DB=1** (in-memory) after `wrangler login` is optional for pure local — if `wrangler dev` needs auth, use preview in Mini App instead (`?ft_preview=1`).
+Local without deploy: Mini App `?ft_preview=1` or `MOCK_DB=1` + `wrangler.pages.toml` / Worker `wrangler.toml`.
 
 ## Routes
 

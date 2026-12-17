@@ -1,18 +1,12 @@
 name = "bastion-api"
 main = "src/index.js"
 compatibility_date = "2024-12-01"
+workers_dev = true
 
-# After `npm run db:create`, paste database_id here:
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "bastion-fireteam"
-# database_id = "<from wrangler d1 create>"
-
-# Secrets (never commit): wrangler secret put BOT_TOKEN
-# Optional: SESSION_SECRET for signing cookies
+[[d1_databases]]
+binding = "DB"
+database_name = "bastion-fireteam"
+database_id = "928901a4-273b-4f23-b5ca-52e6f7f60fbd"
 
 [vars]
-# CORS: Mini App origin(s), comma-separated
-ALLOWED_ORIGINS = "https://saltylooter.github.io,https://saltylooter.github.io/BastionNutrition"
-
-# Local/dev without D1 binding: set MOCK_DB=1 in .dev.vars
+ALLOWED_ORIGINS = "https://saltylooter.github.io"

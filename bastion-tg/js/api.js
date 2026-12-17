@@ -2,9 +2,9 @@
  *  Preview UI without Worker: `?ft_preview=1` or localStorage bastion_ft_preview=1
  */
 (function (global) {
-  // Flip when Worker is live. Keep false for Phase A playtest.
-  const FEATURE_FIRETEAM = false;
-  const API_BASE = ""; // e.g. "https://bastion-api.<subdomain>.workers.dev"
+  // Phase B API on Cloudflare Pages+D1 (free). workers.dev SSL was flaky on new account.
+  const FEATURE_FIRETEAM = true;
+  const API_BASE = "https://bastion-fireteam-api.pages.dev";
 
   let sessionToken = null;
   let previewState = null;

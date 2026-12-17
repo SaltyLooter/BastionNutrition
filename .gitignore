@@ -7,6 +7,8 @@ __pycache__/
 bastion-api/node_modules/
 bastion-api/.wrangler/
 bastion-api/.dev.vars
+bastion-api/pages-dist/
+bastion-api/wrangler.worker.toml.bak
 bastion-godot/.godot/
 bastion-godot/assets/buildings/_raw/
 # Local Godot editor binary (install separately)
