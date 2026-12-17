@@ -111,6 +111,19 @@
       <div class="log-card" id="log-card">Бортжурнал: ядро ждёт первую поставку.</div>
       <div class="stage-flash" id="stage-flash" aria-hidden="true"></div>
     </div>
+    <div id="fireteam-panel" class="fireteam-strip hidden" aria-live="polite">
+      <div class="fireteam-top">
+        <div class="fireteam-label">
+          <span class="fireteam-ember" aria-hidden="true"></span>
+          <div>
+            <strong id="fireteam-title">У огонька</strong>
+            <p class="fireteam-sub" id="fireteam-hint">Присутствие рядом — без цифр еды</p>
+          </div>
+        </div>
+        <button class="fireteam-invite" id="btn-fireteam-invite" type="button">Позвать</button>
+      </div>
+      <div class="fireteam-members" id="fireteam-members"></div>
+    </div>
     <div class="dock">
       <div class="hint" id="meals-hint">Сегодня поставок: 0</div>
       <div class="hint goal-chip hidden" id="home-alloy-goal"></div>
@@ -119,14 +132,6 @@
       <button class="btn-quiet hidden" id="btn-home-share" type="button">Открытка другу</button>
       <button class="btn-quiet hidden" id="btn-home-norms" type="button">Подтвердить норму дня</button>
       <div class="hint title-chip hidden" id="home-titles"></div>
-      <div id="fireteam-panel" class="fireteam-panel hidden" aria-live="polite">
-        <div class="fireteam-head">
-          <strong>Огневая группа</strong>
-          <button class="btn-quiet fireteam-invite" id="btn-fireteam-invite" type="button">Позвать</button>
-        </div>
-        <div class="fireteam-members" id="fireteam-members"></div>
-        <p class="hint" id="fireteam-hint">Только присутствие — без цифр еды.</p>
-      </div>
       <div class="btn-row">
         <button class="btn-quiet" id="btn-base" type="button">База</button>
         <button class="btn-quiet" id="btn-diary" type="button">Дневник</button>
@@ -185,12 +190,12 @@
     </div>
   </div>
 
-  <!-- D6: soft Phase A invite (solo fantasy link; fireteam = Phase B) -->
+  <!-- D6: soft invite / fireteam -->
   <div id="d6-social-nudge" class="nudge hidden" role="dialog" aria-labelledby="d6-social-title">
     <div class="nudge-card">
-      <h3 id="d6-social-title">Открытка другу</h3>
-      <p>Можно позвать в БАСТИОН уютной ссылкой — без рейтингов и без цифр еды. Группа появится позже. Пропуск всегда ок.</p>
-      <button class="btn-main" id="d6-social-invite" type="button">ПОЗВАТЬ<small>fantasy-ссылка</small></button>
+      <h3 id="d6-social-title">К огоньку</h3>
+      <p>Можно позвать друга в уютную группу — видно только присутствие, без рейтингов и без цифр еды. Пропуск всегда ок.</p>
+      <button class="btn-main" id="d6-social-invite" type="button">ПОЗВАТЬ<small>ссылка без КБЖУ</small></button>
       <button class="btn-quiet" id="d6-social-skip" type="button">Пропустить</button>
     </div>
   </div>

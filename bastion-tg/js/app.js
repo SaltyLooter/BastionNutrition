@@ -588,9 +588,21 @@
   }
 
   function memberStatus(m) {
-    if (m.dayClosed) return { text: "день закрыт", on: true };
-    if (m.loggedToday) return { text: "поставка есть", on: true };
-    return { text: "пока тихо", on: false };
+    if (m.dayClosed) return { text: "открытка", state: "closed" };
+    if (m.loggedToday) return { text: "огонёк", state: "lit" };
+    return { text: "тихо", state: "quiet" };
+  }
+
+  function memberInitial(m) {
+    const raw = (m.displayName || m.username || "?").trim();
+    const ch = raw.charAt(0).toUpperCase();
+    return /[A-ZА-ЯЁ0-9]/i.test(ch) ? ch : "?";
+  }
+
+  function shortName(m, you) {
+    if (you) return "Ты";
+    const raw = (m.displayName || m.username || "Друг").trim();
+    return raw.split(/\s+/)[0].slice(0, 10);
   }
 
   function renderFireteam() {
@@ -603,24 +615,32 @@
     panel.classList.remove("hidden");
     const box = $("#fireteam-members");
     const hint = $("#fireteam-hint");
+    const title = $("#fireteam-title");
     const members = fireteamCache?.members || [];
+    const meId = S?.readTgUser()?.id;
+
     if (!members.length) {
-      box.innerHTML = `<p class="hint" style="margin:0;text-align:left">Пока соло. Позови 1–4 друга — без рейтингов.</p>`;
-      if (hint) hint.textContent = "Только присутствие — без цифр еды.";
+      if (title) title.textContent = "У огонька";
+      if (hint) hint.textContent = "Можно позвать друзей — без рейтингов";
+      box.innerHTML = `<p class="fireteam-empty">Пока соло-база. Позови 1–4 человека к тёплому огоньку — видно только «на посту», без цифр еды.</p>`;
       return;
     }
-    box.innerHTML = members.map((m) => {
+
+    if (title) title.textContent = "Огневая группа";
+    if (hint) hint.textContent = `${members.length} из 5 · только присутствие`;
+    box.innerHTML = members.map((m, i) => {
       const st = memberStatus(m);
-      const you = m.tgId === S?.readTgUser()?.id;
-      const name = you ? `${m.displayName || "Ты"} · ты` : (m.displayName || m.username || "Командир");
-      return `<div class="fireteam-row">
-        <span class="fireteam-name">${name}</span>
-        <span class="fireteam-status ${st.on ? "on" : ""}">${st.text}</span>
+      const you = meId != null && m.tgId === meId;
+      const name = shortName(m, you);
+      return `<div class="ft-card tone-${i % 5} state-${st.state}${you ? " you" : ""}" title="${name}: ${st.text}">
+        <div class="ft-avatar" aria-hidden="true">
+          <span>${memberInitial(m)}</span>
+          <span class="ft-dot"></span>
+        </div>
+        <span class="ft-name">${name}</span>
+        <span class="ft-status">${st.text}</span>
       </div>`;
     }).join("");
-    if (hint) {
-      hint.textContent = `${members.length} / 5 · только огонёк присутствия`;
-    }
   }
 
   async function refreshFireteam() {
