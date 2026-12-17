@@ -1,6 +1,7 @@
 (function () {
   const G = window.BastionGame;
   const S = window.BastionSocial;
+  const Api = window.BastionApi;
   const tg = window.Telegram?.WebApp;
 
   const custom = { kcal: 600, protein: 35, fat: 20, carb: 55 };
@@ -547,13 +548,56 @@
     haptic("light");
   }
 
-  function shareInvite() {
+  async function shareInvite() {
     if (!S) return;
+    // Phase B: real invite token when API flag on; else fantasy Phase A link
+    if (Api?.enabled()) {
+      try {
+        const inv = await Api.createInvite();
+        if (inv.ok && inv.data?.startapp) {
+          const text = [
+            "БАСТИОН — уютная огневая группа без рейтингов и без цифр еды.",
+            S.inviteDeepLink(inv.data.startapp),
+          ].join("\n");
+          const mode = S.openShare(text);
+          if (mode === "tg") showToast("ОГНЕВАЯ", "Ссылка-приглашение · без КБЖУ.");
+          else if (mode === "clipboard") showToast("СКОПИРОВАНО", "Invite для друга.");
+          else showToast("ОГНЕВАЯ", "Открой в Telegram, чтобы поделиться.");
+          haptic("light");
+          return;
+        }
+      } catch (_) { /* fall through to Phase A */ }
+    }
     const mode = S.openShare(S.inviteText());
     if (mode === "tg") showToast("ПРИГЛАШЕНИЕ", "Без рейтингов и без КБЖУ.");
     else if (mode === "clipboard") showToast("СКОПИРОВАНО", "Ссылка на БАСТИОН.");
     else showToast("ПРИГЛАШЕНИЕ", "Открой в Telegram, чтобы поделиться.");
     haptic("light");
+  }
+
+  async function syncPresence(partial) {
+    if (!Api?.enabled()) return;
+    try {
+      await Api.presence({
+        calendarDay: G.state.calendarDay,
+        ...partial,
+      });
+    } catch (_) { /* presence is best-effort */ }
+  }
+
+  async function bootFireteamApi() {
+    if (!Api?.enabled()) return;
+    try {
+      await Api.session(tg?.initData || "");
+      const param = S?.readStartParam() || "";
+      if (/^ft_/i.test(param) || /^inv_/i.test(param)) {
+        const joined = await Api.join(param);
+        if (joined.ok) {
+          showToast("ОГНЕВАЯ", "Ты в группе. Без рейтингов и без цифр еды.");
+        }
+      }
+      await syncPresence({ logged: G.state.mealsToday > 0, dayClosed: !!G.state.dayClosed });
+    } catch (_) { /* Phase B optional */ }
   }
 
   let scrubLeft = 0;
@@ -943,11 +987,13 @@
       const card = G.resolveDay();
       presentResolve(card);
       haptic("light");
+      if (card) syncPresence({ logged: true, dayClosed: true });
     });
     $("#d1-nudge-go").addEventListener("click", () => {
       hideD1Nudge();
       const card = G.resolveDay();
       presentResolve(card);
+      if (card) syncPresence({ logged: true, dayClosed: true });
     });
     $("#d1-nudge-later").addEventListener("click", () => {
       G.dismissD1Nudge();
@@ -1036,6 +1082,7 @@
       renderMeals();
       showScreen("home");
       pulseBaseDelight();
+      syncPresence({ logged: true });
     });
 
     $all("[data-back]").forEach((b) => {
@@ -1059,8 +1106,9 @@
     if (!S) return;
     const param = S.readStartParam();
     if (!param) return;
-    // Phase A: acknowledge deep link only; Phase B will join fireteam via API.
-    if (!/^ft_/i.test(param) && param !== "fire" && !/^pc_/i.test(param)) return;
+    // Phase A ack; Phase B join happens in bootFireteamApi when flag on.
+    if (!/^ft_/i.test(param) && param !== "fire" && !/^pc_/i.test(param) && !/^inv_/i.test(param)) return;
+    if (Api?.enabled() && (/^ft_/i.test(param) || /^inv_/i.test(param))) return;
     G.state.log = "Кто-то махнул открыткой из Telegram. Пока соло-база — можно просто логировать.";
     G.save();
     try {
@@ -1089,6 +1137,7 @@
       refresh();
       if (needsOnboarding()) {
         startOnboarding();
+        bootFireteamApi();
         return;
       }
       $("#boot").classList.remove("hidden");
@@ -1096,6 +1145,7 @@
       if (hydrated) {
         showToast("СЕЙВ", "Подтянули прогресс из Telegram Cloud.");
       }
+      bootFireteamApi();
     };
 
     if (tg?.CloudStorage?.getItem && G.loadCloud) {

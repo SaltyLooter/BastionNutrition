@@ -34,7 +34,7 @@ Workflow: `.github/workflows/deploy-pages.yml` публикует содержи
 ## Social (Phase A)
 
 - Шаринг только fantasy-postcard (серия / титул / «день закрыт») — **не** ккал/БЖУ/вес.
-- Настоящий fireteam (3–5, presence) = Phase B → [`docs/adr-001-tg-fireteam-backend.md`](../docs/adr-001-tg-fireteam-backend.md).
+- Настоящий fireteam (3–5, presence) = Phase B → [`docs/adr-001-tg-fireteam-backend.md`](../docs/adr-001-tg-fireteam-backend.md) + [`bastion-api/`](../bastion-api/) (Worker+D1). Клиент: `js/api.js`, флаг `FEATURE_FIRETEAM` (по умолчанию off).
 
 ## Что внутри
 

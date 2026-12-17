@@ -42,4 +42,4 @@ Use a **Cloudflare Worker** + **D1** (or KV) as the thin API, plus the existing 
 
 - Phase A (client share) ships without this Worker.
 - Bot token stays in Worker secrets (`BOT_TOKEN`); frontend only has bot username for deep links.
-- When implementing Phase B, add `bastion-api/` (or `workers/bastion/`) and wire `bastion-tg` fetch behind a feature flag.
+- Scaffold lives in `bastion-api/` (Worker + `schema.sql` + routes). Mini App client: `bastion-tg/js/api.js` behind `FEATURE_FIRETEAM` (default off).
