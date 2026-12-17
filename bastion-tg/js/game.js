@@ -147,7 +147,7 @@
       },
       titles: [],
       lastPostcard: null,
-      ui: { dtCollapsed: false },
+      ui: { dtCollapsed: true },
     };
   }
 
@@ -699,6 +699,14 @@
       owned: Object.assign({}, base.owned, data.owned || {}),
       ui: Object.assign({}, base.ui, data.ui || {}),
     });
+    // one-shot: pack home denser — DT starts collapsed until user expands
+    if (!state.ui.homePackedV1) {
+      state.ui.dtCollapsed = true;
+      state.ui.homePackedV1 = true;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (_) { /* ignore */ }
+    }
   }
 
   function save() {
@@ -760,7 +768,7 @@
   }
 
   function setDtCollapsed(collapsed) {
-    if (!state.ui) state.ui = { dtCollapsed: false };
+    if (!state.ui) state.ui = { dtCollapsed: true };
     state.ui.dtCollapsed = !!collapsed;
     save();
   }

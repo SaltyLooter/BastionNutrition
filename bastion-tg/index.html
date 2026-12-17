@@ -111,33 +111,34 @@
       <div class="log-card" id="log-card">Бортжурнал: ядро ждёт первую поставку.</div>
       <div class="stage-flash" id="stage-flash" aria-hidden="true"></div>
     </div>
-    <div id="fireteam-panel" class="fireteam-strip hidden" aria-live="polite">
+    <div id="fireteam-panel" class="fireteam-strip is-solo hidden" aria-live="polite">
       <div class="fireteam-top">
         <div class="fireteam-label">
           <span class="fireteam-ember" aria-hidden="true"></span>
           <div>
             <strong id="fireteam-title">У огонька</strong>
-            <p class="fireteam-sub" id="fireteam-hint">Присутствие рядом — без цифр еды</p>
+            <p class="fireteam-sub" id="fireteam-hint">Позвать друзей · без цифр еды</p>
           </div>
         </div>
         <button class="fireteam-invite" id="btn-fireteam-invite" type="button">Позвать</button>
       </div>
       <div class="fireteam-members" id="fireteam-members"></div>
     </div>
-    <div class="dock">
-      <div class="hint" id="meals-hint">Сегодня поставок: 0</div>
-      <div class="hint goal-chip hidden" id="home-alloy-goal"></div>
-      <button class="btn-main" id="btn-supply" type="button">ПОСТАВКА<small>занести приём пищи</small></button>
-      <button class="btn-repeat hidden" id="btn-repeat" type="button">Повторить</button>
-      <button class="btn-quiet hidden" id="btn-home-share" type="button">Открытка другу</button>
-      <button class="btn-quiet hidden" id="btn-home-norms" type="button">Подтвердить норму дня</button>
-      <div class="hint title-chip hidden" id="home-titles"></div>
-      <div class="btn-row">
-        <button class="btn-quiet" id="btn-base" type="button">База</button>
-        <button class="btn-quiet" id="btn-diary" type="button">Дневник</button>
-        <button class="btn-quiet" id="btn-resolve" type="button" disabled>Итог дня</button>
-        <button class="btn-quiet" id="btn-about" type="button">О игре</button>
+    <div class="dock dock-home">
+      <p class="home-status" id="home-status">Сегодня поставок: 0</p>
+      <div class="home-actions">
+        <button class="home-chip hidden" id="btn-repeat" type="button">Ещё раз</button>
+        <button class="home-chip hidden" id="btn-home-share" type="button">Открытка</button>
+        <button class="home-chip hidden" id="btn-home-norms" type="button">Нормы</button>
+        <span class="home-chip title-chip hidden" id="home-titles"></span>
       </div>
+      <nav class="home-nav" aria-label="Разделы">
+        <button class="home-nav-btn" id="btn-base" type="button">База</button>
+        <button class="home-nav-btn" id="btn-diary" type="button">Дневник</button>
+        <button class="home-nav-btn" id="btn-resolve" type="button" disabled>Итог</button>
+        <button class="home-nav-btn" id="btn-about" type="button">О игре</button>
+      </nav>
+      <button class="btn-main" id="btn-supply" type="button">ПОСТАВКА<small>занести приём пищи</small></button>
     </div>
   </section>
 

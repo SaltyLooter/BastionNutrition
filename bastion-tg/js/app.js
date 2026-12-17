@@ -166,6 +166,10 @@
         : "Норма дня · ориентир, не оценка";
     }
     if (collapsed) {
+      const k = Math.round(s.dayKcal);
+      if (toggle) {
+        toggle.textContent = `Норма дня · ${k}/${DT.kcal} · развернуть`;
+      }
       $("#dt-bars").innerHTML = "";
       return;
     }
@@ -212,28 +216,30 @@
 
     const canResolve = s.mealsToday > 0 && !s.dayClosed;
     const readyPostcard = s.mealsToday >= 2 && !s.dayClosed;
+    let statusMeals = "";
     if (s.dayClosed) {
-      $("#meals-hint").textContent = "День закрыт · «Дальше» в итоге или ждать 00:00";
+      statusMeals = "День закрыт · «Дальше» в итоге";
     } else if (readyPostcard) {
-      $("#meals-hint").textContent = `Поставок: ${s.mealsToday} · открытка дня готова`;
+      statusMeals = `Поставок: ${s.mealsToday} · открытка готова`;
     } else if (!s.onboarding?.resolveIntroSeen) {
-      $("#meals-hint").textContent = `Сегодня поставок: ${s.mealsToday} · ещё лог — и можно открытку`;
+      statusMeals = `Поставок: ${s.mealsToday} · ещё лог — и открытка`;
     } else {
-      $("#meals-hint").textContent = `Сегодня (${s.calendarDay}) поставок: ${s.mealsToday} · потом «Итог дня»`;
+      statusMeals = `Поставок: ${s.mealsToday} · потом «Итог»`;
     }
-
-    const homeGoal = $("#home-alloy-goal");
+    const homeStatus = $("#home-status");
     const goal = G.nextAlloyGoal();
-    if (homeGoal) {
-      if (goal && !needsOnboarding()) {
-        const have = Math.round(s.alloy);
-        homeGoal.classList.remove("hidden");
-        homeGoal.textContent = have >= goal.cost
-          ? `Сплав: можно «${goal.name}»`
-          : `Сплав ${have} / ${goal.cost} → ${goal.name}`;
-      } else {
-        homeGoal.classList.add("hidden");
-      }
+    let statusGoal = "";
+    if (goal && !needsOnboarding()) {
+      const have = Math.round(s.alloy);
+      statusGoal = have >= goal.cost
+        ? `можно «${goal.name}»`
+        : `сплав ${have}/${goal.cost} → ${goal.name}`;
+    }
+    if (homeStatus) {
+      homeStatus.textContent = statusGoal
+        ? `${statusMeals} · ${statusGoal}`
+        : statusMeals;
+      homeStatus.classList.toggle("tappable", !!statusGoal && !needsOnboarding());
     }
 
     const shareBtn = $("#btn-home-share");
@@ -280,6 +286,11 @@
     renderRepeat();
     renderRes();
     renderDtBars();
+    const homeActions = document.querySelector(".home-actions");
+    if (homeActions) {
+      const anyChip = !!homeActions.querySelector(".home-chip:not(.hidden)");
+      homeActions.classList.toggle("is-empty", !anyChip);
+    }
     renderShop();
     if (document.querySelector('.screen.active[data-screen="diary"]')) renderDiary();
     if (document.querySelector('.screen.active[data-screen="home"]')) {
@@ -359,11 +370,14 @@
 
   function renderRepeat() {
     const btn = $("#btn-repeat");
+    if (!btn) return;
     const meal = G.state.lastMeal;
     const show = meal && !G.state.dayClosed && !needsOnboarding();
     btn.classList.toggle("hidden", !show);
     if (show) {
-      btn.innerHTML = `Ещё раз · ${meal.name}<small>${G.macrosLine(meal)}</small>`;
+      const short = (meal.name || "приём").slice(0, 18);
+      btn.textContent = `Ещё · ${short}`;
+      btn.title = `${meal.name} · ${G.macrosLine(meal)}`;
     }
   }
 
@@ -619,10 +633,12 @@
     const members = fireteamCache?.members || [];
     const meId = S?.readTgUser()?.id;
 
+    panel.classList.toggle("is-solo", !members.length);
+
     if (!members.length) {
       if (title) title.textContent = "У огонька";
-      if (hint) hint.textContent = "Можно позвать друзей — без рейтингов";
-      box.innerHTML = `<p class="fireteam-empty">Пока соло-база. Позови 1–4 человека к тёплому огоньку — видно только «на посту», без цифр еды.</p>`;
+      if (hint) hint.textContent = "Позвать друзей · без цифр еды";
+      if (box) box.innerHTML = "";
       return;
     }
 
@@ -987,12 +1003,16 @@
     $("#btn-fireteam-invite")?.addEventListener("click", () => {
       shareInvite();
     });
-    $("#home-alloy-goal").addEventListener("click", () => {
+    const openBaseFromGoal = () => {
       if (needsOnboarding()) return;
       if (!G.state.onboarding?.baseTeachDone) G.markBaseTeachSeen();
       hideBaseTeach();
       showScreen("base");
       haptic("light");
+    };
+    $("#home-status")?.addEventListener("click", () => {
+      if (!$("#home-status")?.classList.contains("tappable")) return;
+      openBaseFromGoal();
     });
     $("#dt-toggle").addEventListener("click", () => {
       G.setDtCollapsed(!G.state.ui?.dtCollapsed);
