@@ -111,11 +111,35 @@
     }, 1400);
   }
 
+  let fireteamPoll = null;
+
+  function stopFireteamPoll() {
+    if (fireteamPoll) {
+      clearInterval(fireteamPoll);
+      fireteamPoll = null;
+    }
+  }
+
+  function startFireteamPoll() {
+    stopFireteamPoll();
+    if (!Api?.enabled() || needsOnboarding()) return;
+    fireteamPoll = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      if (!document.querySelector('.screen.active[data-screen="home"]')) return;
+      refreshFireteam();
+    }, 45000);
+  }
+
   function showScreen(name) {
     $all(".screen").forEach((s) => s.classList.toggle("active", s.dataset.screen === name));
     syncBackButton(name);
-    if (name === "home") syncMainButtonHome();
-    else if (tg?.MainButton) tg.MainButton.hide();
+    if (name === "home") {
+      syncMainButtonHome();
+      startFireteamPoll();
+    } else {
+      if (tg?.MainButton) tg.MainButton.hide();
+      stopFireteamPoll();
+    }
     refresh();
   }
 
@@ -911,13 +935,13 @@
     haptic("success");
   }
 
-  function enterApp() {
+  function enterApp({ quiet } = {}) {
     $("#boot").classList.add("hidden");
     G.syncCalendar();
     const pending = G.consumePendingResolve();
     if (pending) presentResolve(pending);
     else showScreen("home");
-    haptic("success");
+    if (!quiet) haptic("success");
   }
 
   function startOnboarding() {
@@ -1118,13 +1142,13 @@
       const card = G.resolveDay();
       presentResolve(card);
       haptic("light");
-      if (card) syncPresence({ logged: true, dayClosed: true });
+      if (card) syncPresence({ logged: true, dayClosed: true }).then(() => refreshFireteam());
     });
     $("#d1-nudge-go").addEventListener("click", () => {
       hideD1Nudge();
       const card = G.resolveDay();
       presentResolve(card);
-      if (card) syncPresence({ logged: true, dayClosed: true });
+      if (card) syncPresence({ logged: true, dayClosed: true }).then(() => refreshFireteam());
     });
     $("#d1-nudge-later").addEventListener("click", () => {
       G.dismissD1Nudge();
@@ -1213,7 +1237,7 @@
       renderMeals();
       showScreen("home");
       pulseBaseDelight();
-      syncPresence({ logged: true });
+      syncPresence({ logged: true }).then(() => refreshFireteam());
     });
 
     $all("[data-back]").forEach((b) => {
@@ -1229,7 +1253,32 @@
           if (card) presentResolve(card);
         }
         refresh();
+        syncPresence({
+          logged: G.state.mealsToday > 0,
+          dayClosed: !!G.state.dayClosed,
+        }).then(() => refreshFireteam());
       }
+    });
+
+    // Stage pins → base toy (scrubber stays dedicated)
+    $all(".pin").forEach((pin) => {
+      if (pin.id === "pin-scrubber") return;
+      pin.setAttribute("role", "button");
+      pin.tabIndex = 0;
+      const openBase = () => {
+        if (needsOnboarding()) return;
+        if (!G.state.onboarding?.baseTeachDone) G.markBaseTeachSeen();
+        hideBaseTeach();
+        showScreen("base");
+        haptic("light");
+      };
+      pin.addEventListener("click", openBase);
+      pin.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openBase();
+        }
+      });
     });
   }
 
@@ -1271,8 +1320,8 @@
         bootFireteamApi();
         return;
       }
-      $("#boot").classList.remove("hidden");
-      showScreen("home");
+      // Returning player: straight into home (boot splash only for first tap via «ВОЙТИ»)
+      enterApp({ quiet: true });
       if (hydrated) {
         showToast("СЕЙВ", "Подтянули прогресс из Telegram Cloud.");
       }

@@ -280,6 +280,10 @@ body.app {
   gap: 6px;
   width: calc(33.33% - 8px);
   max-width: 120px;
+  cursor: pointer;
+}
+.pin:active .sprite {
+  transform: scale(0.97);
 }
 .pin .sprite {
   width: 100%;
